@@ -18,7 +18,7 @@ if [ ! -f "$CLI_ENTRY" ]; then
 fi
 
 case "$(uname -s)" in
-  Darwin)       default_data="$HOME/Library/Application Support/orca-dev" ;;
+  Darwin)       default_data="$HOME/Library/Application Support/o-stair-dev" ;;
   MINGW*|MSYS*) default_data="${APPDATA:-$HOME/AppData/Roaming}/orca-dev" ;;
   *)            default_data="${XDG_CONFIG_HOME:-$HOME/.config}/orca-dev" ;;
 esac

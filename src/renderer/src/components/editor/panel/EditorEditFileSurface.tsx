@@ -1,3 +1,4 @@
+import { EditorBinaryFileSurface } from './EditorBinaryFileSurface'
 import { useTranslate } from '@/i18n/use-translate'
 import type { MarkdownViewMode, OpenFile } from '@/store/slices/editor/types/open-file'
 import type { PendingEditorReveal } from '@/store/slices/editor/types/pending-editor-reveal'
@@ -7,12 +8,12 @@ import { ChangesModeView } from './ChangesModeView'
 import { ConflictBanner, ConflictPlaceholderView } from '../conflict-review/ConflictComponents'
 import {
   CsvViewer,
+  DrawnixViewer,
   CsvPagedViewer,
   ImageViewer,
   IpynbViewer,
   MermaidViewer,
-  MonacoEditor,
-  MediaViewer
+  MonacoEditor
 } from '../editor-lazy-views'
 import type { EditorConflictNavigation } from '../conflict-review/useEditorConflictNavigation'
 import { EditorFileLoadErrorView } from '../loading/EditorFileLoadErrorView'
@@ -25,7 +26,6 @@ import {
 } from '../loading/editor-panel-content-types'
 import { CustomEditorExternalChangeBanner } from '../external-changes/CustomEditorExternalChangeBanner'
 import { PluginFileTypeSuggestion } from '../plugin-editors/PluginFileTypeSuggestion'
-import { BinaryFileDefaultAppButton } from '../document-media/BinaryFileDefaultAppButton'
 import type { useMarkdownDocuments } from '../markdown/documents/useMarkdownDocuments'
 import { EditorMarkdownFileSurface } from './EditorMarkdownFileSurface'
 import type { MarkdownRenderState } from '../markdown/render-mode/markdown-render-mode'
@@ -33,8 +33,6 @@ import type { ActivePluginCustomEditor } from '@/store/plugins/file-editors/plug
 import { PluginEditorSourceFallbackNotice } from '../plugin-editors/PluginEditorNeedsDesktopNotice'
 import PluginCustomEditorFrame from '../plugin-editors/PluginCustomEditorFrame'
 import PluginBytesCustomEditorSurface from '../plugin-editors/PluginBytesCustomEditorSurface'
-import { ExternalFileChangeBanner } from '../external-changes/ExternalFileChangeBanner'
-import { isEditorWritableView } from '../save/queue/editor-save-writer-view'
 
 // Retry is a user act: it may start a stopped WSL distro.
 
@@ -162,56 +160,15 @@ export function EditorEditFileSurface({
     )
   }
   if (fileContent.isBinary) {
-    if (fileContent.mediaUrl && !fileContent.isImage) {
-      return (
-        <MediaViewer
-          key={fileContent.mediaUrl}
-          src={fileContent.mediaUrl}
-          mimeType={fileContent.mimeType ?? 'video/mp4'}
-          filePath={activeFile.filePath}
-          playbackCacheKey={pdfViewStateKey}
-          source={fileContent.byteSource}
-        />
-      )
-    }
-    if (fileContent.isImage) {
-      return (
-        <div className="flex h-full min-h-0 flex-col">
-          {activeFile.externalMutation === 'changed' ? (
-            <ExternalFileChangeBanner
-              file={activeFile}
-              currentContent=""
-              reloadContent={reloadContent}
-              binary
-            />
-          ) : null}
-          <div className="min-h-0 flex-1">
-            <ImageViewer
-              content={fileContent.content}
-              src={fileContent.mediaUrl}
-              byteSize={fileContent.size}
-              filePath={activeFile.filePath}
-              mimeType={fileContent.mimeType}
-              preferenceKey={pdfPreferenceKey}
-              scrollCacheKey={pdfViewStateKey}
-              focusPane={{ file: activeFile, viewStateId: viewStateScopeId }}
-              editFileId={isEditorWritableView(activeFile) ? activeFile.id : null}
-            />
-          </div>
-        </div>
-      )
-    }
     return (
-      <div className="flex h-full flex-col">
-        <PluginEditorSourceFallbackNotice fileId={activeFile.id} filePath={activeFile.filePath} />
-        <PluginFileTypeSuggestion filePath={activeFile.filePath} />
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
-          {t('auto.components.editor.EditorContent.b9de81ba52', 'Binary file — cannot display')}
-          {fileContent.byteSource && (
-            <BinaryFileDefaultAppButton key={activeFile.id} source={fileContent.byteSource} />
-          )}
-        </div>
-      </div>
+      <EditorBinaryFileSurface
+        activeFile={activeFile}
+        fileContent={fileContent}
+        pdfViewStateKey={pdfViewStateKey}
+        pdfPreferenceKey={pdfPreferenceKey}
+        viewStateScopeId={viewStateScopeId}
+        reloadContent={reloadContent}
+      />
     )
   }
 
@@ -334,6 +291,16 @@ export function EditorEditFileSurface({
       handleContentChange={handleContentChange}
       handleDirtyStateHint={handleDirtyStateHint}
       monacoEditor={monacoEditor}
+    />
+  ) : /\.drawnix$/i.test(activeFile.relativePath) &&
+    activeFile.conflict?.conflictStatus !== 'unresolved' ? (
+    <DrawnixViewer
+      key={activeFile.id}
+      file={activeFile}
+      content={currentContent}
+      onChange={handleContentChange}
+      onDirty={handleDirtyStateHint}
+      onSave={handleSave}
     />
   ) : isSvg && mdViewMode === 'rich' ? (
     <ImageViewer

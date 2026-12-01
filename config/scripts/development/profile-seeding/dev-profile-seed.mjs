@@ -59,7 +59,7 @@ export function getDefaultSeedSource(env = process.env, platform = process.platf
   if (profileHasState(devProfile)) {
     return devProfile
   }
-  return path.join(getAppDataDir(env, platform), 'orca')
+  return path.join(getAppDataDir(env, platform), platform === 'darwin' ? 'o-stair' : 'orca')
 }
 
 async function readProfileStateDatabaseDomains(databasePath) {

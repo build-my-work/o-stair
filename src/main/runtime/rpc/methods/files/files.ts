@@ -1,3 +1,4 @@
+import { STAIR_FILE_METHODS } from './files-stair-methods'
 import { defineMethod, defineStreamingMethod } from '../../core'
 import { runFileWatchStream } from './file-watch-stream-lifecycle'
 import { FILE_MUTATION_METHODS } from './files-mutation-methods'
@@ -35,6 +36,7 @@ import { FILE_SEARCH_METHODS } from './files-search-methods'
 let filesWatchSubscriptionSeq = 0
 
 export const FILE_METHODS = [
+  ...STAIR_FILE_METHODS,
   defineMethod({
     name: 'files.list',
     permission: 'workspace',

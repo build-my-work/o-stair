@@ -1,3 +1,4 @@
+import type { NativeChatSideChat } from './messages/actions/use-native-chat-side-chat'
 import {
   useCallback,
   useRef,
@@ -45,6 +46,7 @@ export type NativeChatSurfaceMenu = Omit<
 > & { actions?: Partial<Omit<NativeChatContextMenuActions, 'onPaste'>> }
 
 export type NativeChatSurfaceArgs = {
+  sideChat?: NativeChatSideChat
   tabId: string
   /** Scopes the link popover: it closes when the conversation changes. */
   sessionId: string | null
@@ -72,6 +74,7 @@ export type NativeChatSurfaceArgs = {
 /** Everything a chat screen's root owns, identical for every chat: find, links, context menu,
  *  typing and paste into the composer, zoom keys, split keys, and the chat's appearance. */
 export function useNativeChatSurface({
+  sideChat,
   tabId,
   sessionId,
   isVisible,
@@ -111,6 +114,10 @@ export function useNativeChatSurface({
   })
   const onPaste = useNativeChatPasteBridge({ rootRef, composerRef, questionAnswerInputRef })
   const contextMenu = useNativeChatContextMenu({
+    stairChat:
+      sessionId && fileLinkContext
+        ? { tabId, sessionId, worktreeId: fileLinkContext.worktreeId, sideChat }
+        : undefined,
     fileLinkContext,
     ...screenMenu,
     rootRef,

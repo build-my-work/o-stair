@@ -6816,7 +6816,6 @@
           "45b7c26034": "Crear proyecto",
           "85085d74d2": "Creando…",
           "c7b9f94456": "Crear un proyecto nuevo",
-          "b100311784": "Ponle un nombre y Orca creará un proyecto real con valores predeterminados sensatos.",
           "685b5eefe1": "{{kind}} en {{parent}}",
           "2a762f3b19": "Comprobando Git en este host...",
           "fe1e616c5b": "Git es necesario para crear un proyecto.",
@@ -31617,6 +31616,101 @@
       "submenuNote": "Sin soporte oficial. Activado a tu criterio.",
       "turnOff": "Desactivar uso",
       "turnOnAction": "Activar…"
+    }
+  },
+  "stair": {
+    "chat": {
+      "ask": "Preguntar en un chat paralelo",
+      "other": "Otro chat…",
+      "side": {
+        "failed": "No se pudo abrir el chat paralelo."
+      }
+    },
+    "epub": {
+      "contents": "Índice",
+      "larger": "Aumentar el tamaño del texto",
+      "loading": "Abriendo EPUB…",
+      "next": "Siguiente",
+      "openFailed": "No se pudo abrir el EPUB.",
+      "pageFailed": "No se pudo abrir este capítulo.",
+      "previous": "Anterior",
+      "smaller": "Reducir el tamaño del texto",
+      "smallerSymbol": "A−",
+      "largerSymbol": "A+"
+    },
+    "mindmap": {
+      "conflict": "El mapa mental cambió en el disco. Tus cambios siguen abiertos.",
+      "copied": "Enlace del mapa mental copiado.",
+      "copyFailed": "No se pudo copiar el enlace del mapa mental.",
+      "copyLink": "Copiar enlace del mapa mental",
+      "create": "Crear mapa mental",
+      "exists": "Ya existe un mapa mental en esta ruta.",
+      "invalid": "Este archivo no es un tablero de Drawnix válido.",
+      "invalidLink": "Enlace de mapa mental no válido.",
+      "new": "Nuevo mapa mental",
+      "noRemote": "Para crear un enlace portátil se necesita un repositorio registrado con un remoto de Git.",
+      "processing": "Las imágenes de las tarjetas aún se están procesando.",
+      "repoRequired": "El enlace del mapa mental debe coincidir con un único repositorio en este host.",
+      "tooLarge": "El mapa mental supera el límite de 8 MiB."
+    },
+    "note": {
+      "add": "Añadir nota",
+      "choose": "Elegir nota…",
+      "failed": "No se pudo guardar la selección.",
+      "path": "Archivo Markdown del proyecto",
+      "save": "Guardar selección",
+      "saved": "Selección guardada en la nota"
+    },
+    "notion": {
+      "apply": "Guardar página",
+      "bindFailed": "No se pudo guardar la página de Notion del proyecto.",
+      "bindHint": "Guarda extractos del espacio de trabajo en las subpáginas de esta página de Notion con la cuenta de Codex seleccionada.",
+      "check": "Comprobar acceso",
+      "choose": "Elegir página",
+      "connected": "Notion está conectado.",
+      "copy": "Copiar extracto",
+      "create": "Crear una subpágina",
+      "createProjectDescription": "Introduce un nombre de proyecto o pega la URL de una página de Notion para abrirla en una nueva carpeta de proyecto.",
+      "createdUnbound": "Se ha creado la carpeta. Guarda la URL de Notion en los ajustes del proyecto para completar la vinculación.",
+      "default": "Usar como nota predeterminada del proyecto",
+      "defaultFailed": "No se pudo cambiar la nota predeterminada.",
+      "excerpt": "Extracto",
+      "finish": "Completa el inicio de sesión en el navegador y comprueba el acceso.",
+      "folder": "Ruta de la página de Notion",
+      "folderInUse": "Esta carpeta de proyecto ya existe. Elige otra ubicación o vincula la página en los ajustes del proyecto.",
+      "invalid": "Introduce la URL completa de una página de Notion.",
+      "loading": "Cargando páginas de Notion…",
+      "note": "Nota de Notion",
+      "open": "Abrir nota",
+      "openProject": "Abrir página de Notion del proyecto",
+      "pageTitle": "Título de la página",
+      "projectFolder": "Carpeta del proyecto de Notion",
+      "projectPage": "Página de Notion del proyecto",
+      "readable": "Acceso a la página confirmado",
+      "reload": "Volver a cargar",
+      "root": "Raíz del proyecto",
+      "save": "Guardar extracto",
+      "saved": "Guardado en",
+      "saving": "Guardando extracto…",
+      "signIn": "Iniciar sesión",
+      "updated": "Página del proyecto actualizada."
+    },
+    "reader": {
+      "export": "Exportar Markdown",
+      "highlight": "Resaltar",
+      "highlights": "Resaltados",
+      "limit": "Elimina un resaltado antes de añadir otro.",
+      "page": "Página {{page}}",
+      "progressFailed": "No se pudo guardar el progreso de lectura.",
+      "rangeMissing": "No se pudo localizar el pasaje seleccionado.",
+      "readFailed": "No se pudieron cargar los resaltados.",
+      "remove": "Eliminar",
+      "saveFailed": "No se pudo guardar el resaltado.",
+      "sourceChanged": "El archivo de origen ha cambiado. Tu cita sigue disponible."
+    },
+    "source": {
+      "chat": "Mensaje de chat",
+      "unavailable": "No se pudo abrir la selección original."
     }
   }
 }

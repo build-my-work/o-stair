@@ -165,6 +165,7 @@ export function installAppLifetimeIpcEvents(): () => void {
   registerWorkspaceShortcutIpcBridge(unsubs)
   registerOsMarkdownFileOpenBridge(unsubs)
   registerBotDeepLinkIpcBridge(unsubs)
+  registerStairLinks(unsubs)
   registerWslAccountNoticeIpcBridge(unsubs)
   unsubs.push(
     window.api.ui.onActivateWorktree(
@@ -224,5 +225,42 @@ export function installAppLifetimeIpcEvents(): () => void {
     unsubs.forEach((unsubscribe) => unsubscribe())
     stopDirectSshStateBridge()
     resetAgentHookCompletionNotificationCoordinators()
+  }
+}
+
+function registerStairLinks(unsubs: (() => void)[]): void {
+  const open = () => {
+    if (!useAppStore.getState().workspaceSessionReady) {
+      return
+    }
+    void window.api.ui
+      .consumePendingStairLink?.()
+      .then(async (url) => {
+        if (url) {
+          const { tryOpenStairCitation } = await import('@/components/stair/stair-citation')
+          if (tryOpenStairCitation(url)) {
+            return
+          }
+          const { openStairMindmapLink } = await import('@/components/editor/drawnix/mindmap-link')
+          openStairMindmapLink(url)
+        }
+      })
+      .catch((error: unknown) => console.error('Could not open O Stair link:', error))
+  }
+  const unsubscribe = window.api.ui.onStairLinkPending?.(open)
+  if (!unsubscribe) {
+    return
+  }
+  unsubs.push(unsubscribe)
+  if (useAppStore.getState().workspaceSessionReady) {
+    open()
+  } else {
+    const stop = useAppStore.subscribe((state) => {
+      if (state.workspaceSessionReady) {
+        stop()
+        open()
+      }
+    })
+    unsubs.push(stop)
   }
 }

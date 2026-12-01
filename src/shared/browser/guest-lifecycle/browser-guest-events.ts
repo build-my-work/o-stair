@@ -1,5 +1,7 @@
 import type { BrowserExtensionContextMenuPayload } from '../extensions/browser-extension-context-menu-types'
 
+import type { WebSelectionAnchor } from '../../stair/web-selection-anchor'
+
 export type BrowserPermissionDeniedEvent = {
   browserPageId: string
   /** Electron permission string (e.g. "media", "notifications"). */
@@ -84,6 +86,8 @@ export type BrowserContextMenuTarget = {
   pageUrl: string
   linkUrl: string | null
   selectionText: string
+  selectionFrameUrl?: string
+  selectionAnchor?: WebSelectionAnchor
   canGoBack: boolean
   canGoForward: boolean
   /** Null unless the click landed in an editable field. */

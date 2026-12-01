@@ -175,6 +175,7 @@ export function useMonacoEditorMount(params: MonacoEditorMountParams): OnMount {
       })
 
       const { disposeInputBindings } = installMonacoEditorInputBindings({
+        filePath,
         editorInstance,
         worktreeId,
         editorContainerRef,
@@ -257,7 +258,8 @@ export function useMonacoEditorMount(params: MonacoEditorMountParams): OnMount {
             ? () =>
                 useAppStore.getState().pendingEditorReveal === reveal &&
                 reveal.canApply?.() !== false
-            : undefined
+            : undefined,
+          reveal.locateInContent
         )
       } else {
         restoreMonacoViewState(

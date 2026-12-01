@@ -1,5 +1,8 @@
 // Main-process dependencies compiled into the bundle instead of loaded from node_modules.
 export const BUNDLED_MAIN_DEPENDENCIES = new Set([
+  // Agent mind-map operations use the editor entry point without loading the React canvas.
+  '@plait/core',
+  '@ttsworld/drawnix',
   'stream-json',
   'stream-chain',
   '@xterm/headless',

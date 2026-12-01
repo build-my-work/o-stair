@@ -1,3 +1,4 @@
+import { notionProjectBinding } from '../../../shared/project/stair-notion'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { WorkspaceHookSettingsSchema } from '../../../shared/workspace-setup/hooks/workspace-hook-settings-schema'
@@ -74,6 +75,7 @@ export const ProjectUpdateIpcArgs = lazyZodSchema(() =>
   z.object({
     projectId: z.string().min(1),
     updates: z.object({
+      stairNotion: notionProjectBinding.nullable().optional(),
       localWindowsRuntimePreference: LocalWindowsRuntimePreferenceIpcArgs.optional()
     })
   })

@@ -1,4 +1,5 @@
 import { net } from 'electron'
+import { desktopReleaseRepo } from './updater-release-repository'
 import {
   findInstallerAssetName,
   getReleaseRepoForChannel,
@@ -175,7 +176,8 @@ async function fetchReleaseBuildsPage(
   budget?: AbortSignal,
   arch: string = process.arch
 ): Promise<{ builds: ReleaseBuild[]; isLastPage: boolean }> {
-  const repo = getReleaseRepoForChannel(channel)
+  const repo =
+    process.platform === 'darwin' ? desktopReleaseRepo : getReleaseRepoForChannel(channel)
   // Skip a known-exhausted token bucket and try the separate per-IP quota.
   const credential = await resolveReleaseApiToken()
   const tokenBucketBlocked =
@@ -266,6 +268,7 @@ export function resolveTargetBuild(channel: ReleaseChannel, tag: string): Resolv
   if (!isValidVersion(version)) {
     throw new UpdaterCodedError('invalidReleaseTag', { tag })
   }
-  const repo = getReleaseRepoForChannel(channel)
+  const repo =
+    process.platform === 'darwin' ? desktopReleaseRepo : getReleaseRepoForChannel(channel)
   return { tag, version, feedUrl: getReleaseDownloadUrlForRepo(repo, tag) }
 }

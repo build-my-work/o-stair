@@ -142,6 +142,9 @@ export class ProjectHostPersistenceOperations {
     if (!project) {
       return null
     }
+    if ('stairNotion' in updates) {
+      project.stairNotion = updates.stairNotion ?? null
+    }
     if ('localWindowsRuntimePreference' in updates) {
       for (const repoId of project.sourceRepoIds) {
         this.operations.bumpLocalWorktreeScanGeneration(repoId)

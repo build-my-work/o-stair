@@ -1,10 +1,7 @@
 import { runProcess } from '@orca/process-host'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import {
-  resolveCodexCommandForDelete,
-  resolveOpenCodeCommandForDelete
-} from '../../codex-cli/command'
+import { resolveCodexCommandAsync, resolveOpenCodeCommandForDelete } from '../../codex-cli/command'
 import {
   buildWslExecArgs,
   buildWslLoginShellCommand
@@ -104,9 +101,7 @@ async function runNativeDelete(
   standalone = false
 ): Promise<{ code: number | null; output: string; timedOut: boolean; spawnError?: string }> {
   const program =
-    agent === 'codex'
-      ? await resolveCodexCommandForDelete()
-      : await resolveOpenCodeCommandForDelete()
+    agent === 'codex' ? await resolveCodexCommandAsync() : await resolveOpenCodeCommandForDelete()
   const childEnv: NodeJS.ProcessEnv = { ...process.env, ...env }
   for (const key of clearInheritedEnv) {
     delete childEnv[key]

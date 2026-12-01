@@ -1,3 +1,9 @@
+import {
+  captureFileQuoteLocation,
+  markdownQuoteStart
+} from '../../../../../../shared/stair/file-quotation'
+import { markdownQuoteBlock } from '@/components/stair/markdown-quote-block'
+import { StairNoteActions } from '@/components/stair/StairQuoteActions'
 import { useCallback, useRef } from 'react'
 import { VIRTUALIZED_SCROLL_ANCHOR_RECORD_EVENT } from '@/lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
 import type { MarkdownDocument } from '../../../../../../shared/file-listing/file-document'
@@ -19,7 +25,10 @@ import { useMarkdownPreviewViewport } from '../viewport/use-markdown-preview-vie
 import { readMarkdownPreviewChatSelection } from '../review/markdown-preview-chat-selection'
 import { SelectionAddToChatPopover } from '../../../native-chat/selection-quotes/SelectionAddToChatPopover'
 import { openAddToChatMenuAt } from '../../../native-chat/selection-quotes/add-to-chat-point-menu'
-import { formatNativeChatQuote } from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import {
+  formatNativeChatQuote,
+  selectedTextEdges
+} from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 
 const EMPTY_MARKDOWN_DOCUMENTS: MarkdownDocument[] = []
 
@@ -121,6 +130,38 @@ export default function MarkdownPreview({
           chatRelativePath === null
             ? null
             : readMarkdownPreviewChatSelection(root, displayedContent, chatRelativePath)
+        }
+        extraActions={
+          chatWorktreeId
+            ? ({ range }, dismiss) => {
+                const edges = selectedTextEdges(range)
+                const first = edges?.first.parentElement?.closest<HTMLElement>('[data-source-line]')
+                const last =
+                  edges?.last.parentElement?.closest<HTMLElement>('[data-source-end-line]')
+                const text = range.toString()
+                const start = markdownQuoteStart(
+                  displayedContent,
+                  text,
+                  Number(first?.dataset.sourceLine),
+                  Number(last?.dataset.sourceEndLine),
+                  markdownQuoteBlock(range, first, text)
+                )
+                return (
+                  <StairNoteActions
+                    dismiss={dismiss}
+                    excerpt={{
+                      worktreeId: chatWorktreeId,
+                      text,
+                      source: {
+                        kind: 'file',
+                        filePath,
+                        ...captureFileQuoteLocation(displayedContent, text, start)
+                      }
+                    }}
+                  />
+                )
+              }
+            : undefined
         }
         onAdd={(text, button) =>
           chatWorktreeId &&

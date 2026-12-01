@@ -7458,7 +7458,6 @@
           "a8149a3a5a": "Name",
           "11fd2a7db8": "Git-Repository",
           "c7b9f94456": "Neues Projekt erstellen",
-          "b100311784": "Einen Namen vergeben und Orca erstellt ein echtes Projekt mit sinnvollen Standardeinstellungen.",
           "685b5eefe1": "{{kind}} in {{parent}}",
           "2a762f3b19": "Git wird auf diesem Host geprüft…",
           "fe1e616c5b": "Zum Erstellen eines Projekts ist Git erforderlich.",
@@ -31128,6 +31127,101 @@
       "submenuNote": "Nicht offiziell unterstützt. Nach eigenem Ermessen aktiviert.",
       "turnOff": "Nutzung ausschalten",
       "turnOnAction": "Aktivieren…"
+    }
+  },
+  "stair": {
+    "chat": {
+      "ask": "Im Nebenchat fragen",
+      "other": "Anderen Chat auswählen…",
+      "side": {
+        "failed": "Der Nebenchat konnte nicht geöffnet werden."
+      }
+    },
+    "epub": {
+      "contents": "Inhaltsverzeichnis",
+      "larger": "Schrift vergrößern",
+      "loading": "EPUB wird geöffnet…",
+      "next": "Weiter",
+      "openFailed": "EPUB konnte nicht geöffnet werden.",
+      "pageFailed": "Dieses Kapitel konnte nicht geöffnet werden.",
+      "previous": "Zurück",
+      "smaller": "Schrift verkleinern",
+      "smallerSymbol": "A−",
+      "largerSymbol": "A+"
+    },
+    "mindmap": {
+      "conflict": "Die Mindmap wurde auf dem Datenträger geändert. Deine Änderungen sind weiterhin geöffnet.",
+      "copied": "Link zur Mindmap kopiert.",
+      "copyFailed": "Der Link zur Mindmap konnte nicht kopiert werden.",
+      "copyLink": "Link zur Mindmap kopieren",
+      "create": "Mindmap erstellen",
+      "exists": "Unter diesem Pfad gibt es bereits eine Mindmap.",
+      "invalid": "Diese Datei ist kein gültiges Drawnix-Board.",
+      "invalidLink": "Ungültiger Mindmap-Link.",
+      "new": "Neue Mindmap",
+      "noRemote": "Ein übertragbarer Link erfordert ein registriertes Repository mit einem Git-Remote.",
+      "processing": "Die Kartenbilder werden noch verarbeitet.",
+      "repoRequired": "Für diesen Mindmap-Link muss es auf diesem Host genau ein passendes Repository geben.",
+      "tooLarge": "Die Mindmap überschreitet das Limit von 8 MiB."
+    },
+    "note": {
+      "add": "Notiz hinzufügen",
+      "choose": "Notiz auswählen…",
+      "failed": "Die Auswahl konnte nicht gespeichert werden.",
+      "path": "Markdown-Datei im Projekt",
+      "save": "Auswahl speichern",
+      "saved": "Auswahl in der Notiz gespeichert"
+    },
+    "notion": {
+      "apply": "Seite speichern",
+      "bindFailed": "Die Notion-Projektseite konnte nicht gespeichert werden.",
+      "bindHint": "Speichere Auszüge aus dem Arbeitsbereich mit dem ausgewählten Codex-Konto auf Unterseiten dieser Notion-Seite.",
+      "check": "Zugriff prüfen",
+      "choose": "Seite auswählen",
+      "connected": "Notion ist verbunden.",
+      "copy": "Auszug kopieren",
+      "create": "Unterseite erstellen",
+      "createProjectDescription": "Gib einen Projektnamen oder die URL einer Notion-Seite ein, um sie in einem neuen Projektordner zu öffnen.",
+      "createdUnbound": "Der Ordner wurde erstellt. Speichere die Notion-URL in den Projekteinstellungen, um die Verknüpfung abzuschließen.",
+      "default": "Als Standardnotiz für dieses Projekt verwenden",
+      "defaultFailed": "Die Standardnotiz konnte nicht geändert werden.",
+      "excerpt": "Auszug",
+      "finish": "Schließe die Anmeldung im Browser ab und prüfe anschließend den Zugriff.",
+      "folder": "Pfad der Notion-Seite",
+      "folderInUse": "Dieser Projektordner existiert bereits. Wähle einen anderen Speicherort oder verknüpfe die Seite in den Projekteinstellungen.",
+      "invalid": "Gib die vollständige URL einer Notion-Seite ein.",
+      "loading": "Notion-Seiten werden geladen…",
+      "note": "Notion-Notiz",
+      "open": "Notiz öffnen",
+      "openProject": "Notion-Projektseite öffnen",
+      "pageTitle": "Seitentitel",
+      "projectFolder": "Notion-Projektordner",
+      "projectPage": "Notion-Projektseite",
+      "readable": "Zugriff auf die Seite bestätigt",
+      "reload": "Neu laden",
+      "root": "Projektstamm",
+      "save": "Auszug speichern",
+      "saved": "Gespeichert in",
+      "saving": "Auszug wird gespeichert…",
+      "signIn": "Anmelden",
+      "updated": "Projektseite aktualisiert."
+    },
+    "reader": {
+      "export": "Markdown exportieren",
+      "highlight": "Hervorheben",
+      "highlights": "Hervorhebungen",
+      "limit": "Entferne eine Hervorhebung, bevor du eine weitere hinzufügst.",
+      "page": "Seite {{page}}",
+      "progressFailed": "Der Lesefortschritt konnte nicht gespeichert werden.",
+      "rangeMissing": "Die ausgewählte Passage konnte nicht gefunden werden.",
+      "readFailed": "Die Hervorhebungen konnten nicht geladen werden.",
+      "remove": "Entfernen",
+      "saveFailed": "Die Hervorhebung konnte nicht gespeichert werden.",
+      "sourceChanged": "Die Quelldatei wurde geändert. Dein Zitat ist weiterhin verfügbar."
+    },
+    "source": {
+      "chat": "Chatnachricht",
+      "unavailable": "Die ursprüngliche Auswahl konnte nicht geöffnet werden."
     }
   }
 }

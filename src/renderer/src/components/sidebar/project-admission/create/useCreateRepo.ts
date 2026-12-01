@@ -1,3 +1,9 @@
+import {
+  notionPageLink,
+  notionProjectFolderName
+} from '../../../../../../shared/project/stair-notion'
+import { getProjectHostSetupForRepo } from '../../../../../../shared/project/host-setup/project-host-setup-lookup'
+import { openOwnedHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
@@ -82,7 +88,8 @@ export function useCreateRepo(
   }, [mountedRef, options.runtimeEnvironmentId])
 
   const handleCreate = useCallback(async () => {
-    const name = createName.trim()
+    const page = notionPageLink(createName)
+    const name = notionProjectFolderName(createName) ?? createName.trim()
     const parentPath = createParent.trim()
     // Block unresolved hosts so creation cannot silently fall back to this computer.
     if (!name || !parentPath || options.hostId === null) {
@@ -98,7 +105,7 @@ export function useCreateRepo(
     setCreateError(null)
     try {
       const target = resolveAddRepoRuntimeTarget(options.runtimeEnvironmentId)
-      const createKind = 'git' as const
+      const createKind = page ? 'folder' : 'git'
       const result =
         target.kind === 'environment'
           ? await callRuntimeRpc<
@@ -140,6 +147,36 @@ export function useCreateRepo(
           runtimeEnvironmentId: options.runtimeEnvironmentId
         }
       )
+      if (page) {
+        const store = useAppStore.getState()
+        const setup = getProjectHostSetupForRepo(store.projectHostSetups, repo)
+        const project = store.projects.find((row) => row.id === setup.projectId)
+        if (wasDeduped && notionPageLink(project?.stairNotion?.url ?? '')?.id !== page.id) {
+          setCreateError(
+            translate(
+              'stair.notion.folderInUse',
+              'This project folder already exists. Choose another location or bind the page in project settings.'
+            )
+          )
+          return
+        }
+        if (
+          !wasDeduped &&
+          !(await store.updateProject(
+            setup.projectId,
+            { stairNotion: { url: page.url } },
+            setup.hostId
+          ))
+        ) {
+          setCreateError(
+            translate(
+              'stair.notion.createdUnbound',
+              'The folder was created. Save the Notion URL in its project settings to finish linking.'
+            )
+          )
+          return
+        }
+      }
       // Existing host-qualified store identity indicates path deduplication; do not claim a new project was created.
       if (wasDeduped) {
         toast.info(
@@ -188,6 +225,17 @@ export function useCreateRepo(
             ...(ownerOptions.executionHostId
               ? { executionHostId: ownerOptions.executionHostId }
               : {})
+          })
+        }
+        if (page && folderWorktree) {
+          openOwnedHttpLink(page.url, {
+            sourceOwner:
+              target.kind === 'environment'
+                ? { kind: 'runtime', runtimeEnvironmentId: target.environmentId }
+                : { kind: 'local' },
+            worktreeId: folderWorktree.id,
+            forceInApp: true,
+            allowRemoteInApp: true
           })
         }
         await markOnboardingProjectAdded('addedFolder')

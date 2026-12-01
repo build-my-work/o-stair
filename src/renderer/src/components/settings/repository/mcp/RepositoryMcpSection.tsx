@@ -14,9 +14,19 @@ import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { useSettingsHostLabel } from '../../host-scope/use-host-setting'
 import { useMcpCapabilityStatus } from '../../mcp-servers/use-mcp-capability-status'
 import { McpConfigSection } from './McpConfigSection'
+import { RepositoryNotionSection } from '../RepositoryNotionSection'
 import { McpRepoServersSection } from './McpRepoServersSection'
 
 export function RepositoryMcpSection({ repo }: { repo: Repo }): React.JSX.Element {
+  return (
+    <>
+      <RepositoryNotionSection repo={repo} />
+      <RepositoryMcpServers repo={repo} />
+    </>
+  )
+}
+
+function RepositoryMcpServers({ repo }: { repo: Repo }): React.JSX.Element {
   const t = useTranslate()
   // A repo on a legacy SSH relay or nested SSH connection drops host MCP servers at launch, so it
   // shows file-level MCP configs instead of host switches.

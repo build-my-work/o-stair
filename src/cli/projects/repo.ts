@@ -1,3 +1,7 @@
+import { posix, win32 } from 'node:path'
+import { isWindowsAbsolutePathLike } from '../../shared/file-access/cross-platform-path'
+import { notionPageLink } from '../../shared/project/stair-notion'
+import type { RepoCreateFailure } from '../../shared/repository/creation/repo-create-failure-copy'
 import type {
   RuntimeRepoList,
   RuntimeRepoSearchRefs
@@ -9,6 +13,7 @@ import type { BrowserProfileListResult } from '../../shared/browser/runtime/runt
 import {
   getOptionalPositiveIntegerFlag,
   getOptionalRepoKind,
+  getPresentStringFlag,
   getOptionalStringFlag,
   getRequiredStringFlag
 } from '../arguments/flags'
@@ -54,29 +59,71 @@ export const REPO_HANDLERS: Record<string, CommandHandler> = {
     printResult(result, json, formatRepoList)
   },
   'repo add': async ({ flags, client, cwd, json }) => {
-    const repoPath = getRequiredStringFlag(flags, 'path')
+    const path = resolveRepoPathArgument(
+      getRequiredStringFlag(flags, 'path'),
+      cwd,
+      client.isRemote,
+      'Remote repo add'
+    )
+    const requested = getPresentStringFlag(flags, 'notion-page')
+    const page = requested === undefined ? null : notionPageLink(requested)
+    if (requested !== undefined && !page) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        '--notion-page must be a valid Notion page URL.'
+      )
+    }
+    const binding = page ? { notionPageUrl: page.url } : {}
     const kind = getOptionalRepoKind(flags)
-    const result = await client
-      .call<{ repo: Record<string, unknown> }>('repo.add', {
-        path: resolveRepoPathArgument(repoPath, cwd, client.isRemote, 'Remote repo add'),
-        ...(kind === undefined ? {} : { kind })
-      })
-      .catch((error: unknown) => {
-        if (
-          error instanceof RuntimeClientError &&
-          kind !== 'folder' &&
-          error.message.startsWith('Not a valid git repository:')
-        ) {
-          throw attachCliErrorData(error, {
-            ...(error.data && typeof error.data === 'object' ? error.data : {}),
-            nextSteps: [
-              'This directory is not itself a Git repository (for example, a parent folder of separate Git repositories). To open it as a folder workspace without Git worktrees or source control, rerun this command with --kind folder.'
-            ]
+    type Registered = { repo: Record<string, unknown>; notionPageUrl?: string }
+    const createFolder = flags.get('create-folder') === true
+    if (createFolder && kind === 'git') {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        '--create-folder cannot be combined with --kind git.'
+      )
+    }
+    const pathApi = isWindowsAbsolutePathLike(path) ? win32 : posix
+    const result = createFolder
+      ? await client.call<Registered | RepoCreateFailure>('repo.create', {
+          parentPath: pathApi.dirname(path),
+          name: pathApi.basename(path),
+          kind: 'folder',
+          ...binding
+        })
+      : await client
+          .call<Registered>('repo.add', { path, ...(kind ? { kind } : {}), ...binding })
+          .catch((error: unknown) => {
+            if (
+              error instanceof RuntimeClientError &&
+              kind !== 'folder' &&
+              error.message.startsWith('Not a valid git repository:')
+            ) {
+              throw attachCliErrorData(error, {
+                ...(error.data && typeof error.data === 'object' ? error.data : {}),
+                nextSteps: [
+                  'This directory is not itself a Git repository (for example, a parent folder of separate Git repositories). To open it as a folder workspace without Git worktrees or source control, rerun this command with --kind folder.'
+                ]
+              })
+            }
+            throw error
           })
-        }
-        throw error
-      })
-    printResult(result, json, formatRepoShow)
+    if ('error' in result.result) {
+      throw new RuntimeClientError('invalid_argument', result.result.error)
+    }
+    if (createFolder && result.result.repo.kind !== 'folder') {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'This path is already registered as a Git repository.'
+      )
+    }
+    if (page && notionPageLink(result.result.notionPageUrl ?? '')?.id !== page.id) {
+      throw new RuntimeClientError(
+        'incompatible_runtime',
+        'The project was registered, but this Orca host did not confirm its Notion page binding.'
+      )
+    }
+    printResult({ ...result, result: result.result }, json, formatRepoShow)
   },
   'repo show': async ({ flags, client, json }) => {
     const result = await client.call<{ repo: Record<string, unknown> }>('repo.show', {

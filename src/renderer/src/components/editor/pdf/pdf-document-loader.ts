@@ -21,7 +21,7 @@ export function createPdfDocumentLoader({
   onError
 }: {
   /** Its detach may return a promise; the document stays alive until it settles. */
-  display: (doc: pdfjsLib.PDFDocumentProxy) => () => Promise<void> | void
+  display: (doc: pdfjsLib.PDFDocumentProxy, source: PdfDocumentSource) => () => Promise<void> | void
   onError: (message: string | null) => void
 }): PdfDocumentLoader {
   const tasks = new Set<PdfLoadingTask>()
@@ -124,7 +124,7 @@ export function createPdfDocumentLoader({
           }
           pending = null
           try {
-            displayed = { task, detach: display(doc) }
+            displayed = { task, detach: display(doc, source) }
             onError(null)
           } catch (error) {
             destroy(task)

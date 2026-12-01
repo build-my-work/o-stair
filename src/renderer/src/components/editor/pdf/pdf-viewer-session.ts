@@ -1,4 +1,5 @@
 import type * as pdfjsLib from 'pdfjs-dist'
+import type { PdfViewPosition } from '@/components/editor/model-lifetime/retention/editor-view-state-cache'
 import {
   EventBus,
   PDFFindController,
@@ -44,6 +45,7 @@ export function createPdfViewerSession({
   viewerDiv,
   doc,
   scrollCacheKey,
+  reader = null,
   formsEditable,
   getScalePreference,
   scaleBounds,
@@ -54,6 +56,10 @@ export function createPdfViewerSession({
   viewerDiv: HTMLDivElement
   doc: pdfjsLib.PDFDocumentProxy
   scrollCacheKey: string | null
+  reader?: {
+    initialPosition: Promise<PdfViewPosition | null>
+    save(position: PdfViewPosition): void
+  } | null
   formsEditable: boolean
   getScalePreference: () => PdfScalePreference
   scaleBounds: { min: number; max: number }
@@ -111,10 +117,17 @@ export function createPdfViewerSession({
   )
 
   // Why: each displayed document owns its scroll recorder and cache key.
-  const recorder = scrollCacheKey
+  const positionKey = scrollCacheKey ?? (reader ? 'reader' : null)
+  const recorder = positionKey
     ? createPdfViewPositionRecorder({
-        key: scrollCacheKey,
-        write: (key, position) => setWithLRU(pdfViewPositionCache, key, position)
+        key: positionKey,
+        write: (key, position) => {
+          if (reader) {
+            reader.save(position)
+          } else {
+            setWithLRU(pdfViewPositionCache, key, position)
+          }
+        }
       })
     : null
 
@@ -123,6 +136,8 @@ export function createPdfViewerSession({
   }
 
   let restored: ReturnType<typeof buildPdfScrollDestination> | null = null
+  let pagesLoaded = false
+  let positionReady = !reader
   let userMoved = false
   let detachInputWatcher: (() => void) | null = null
   const markUserMoved = (): void => {
@@ -134,19 +149,39 @@ export function createPdfViewerSession({
   const handlePagesInit = (): void => {
     // Why: pdf.js drops a preset scale set before its page views exist, leaving the PDF at 100%.
     applyPdfScalePreference(viewer, getScalePreference(), scaleBounds)
-    const cached = scrollCacheKey ? pdfViewPositionCache.get(scrollCacheKey) : undefined
-    const clamped = cached ? clampPdfViewPosition(cached, viewer.pagesCount) : null
-    if (!clamped) {
-      recorder?.arm()
-      return
+    const listenForInput = () => {
+      const detach = watchUserScrollInput(container, markUserMoved)
+      detachInputWatcher = () => {
+        detachInputWatcher = null
+        detach()
+      }
     }
-    restored = buildPdfScrollDestination(clamped)
-    viewer.scrollPageIntoView(restored)
-    // Why: provisional restore events must not overwrite the cached position.
-    const detach = watchUserScrollInput(container, markUserMoved)
-    detachInputWatcher = (): void => {
-      detachInputWatcher = null
-      detach()
+    const restore = (position: PdfViewPosition | null) => {
+      positionReady = true
+      if (cancelled) {
+        return
+      }
+      const clamped =
+        position && !userMoved ? clampPdfViewPosition(position, viewer.pagesCount) : null
+      if (clamped) {
+        restored = buildPdfScrollDestination(clamped)
+        viewer.scrollPageIntoView(restored)
+      } else {
+        recorder?.arm()
+      }
+      if (pagesLoaded) {
+        handlePagesLoaded()
+      }
+    }
+    if (reader) {
+      listenForInput()
+      void reader.initialPosition.then(restore)
+    } else {
+      const cached = scrollCacheKey ? pdfViewPositionCache.get(scrollCacheKey) : null
+      if (cached) {
+        listenForInput()
+      }
+      restore(cached ?? null)
     }
   }
 
@@ -170,6 +205,10 @@ export function createPdfViewerSession({
 
   // Why: restore again with real page heights unless the reader already moved.
   const handlePagesLoaded = (): void => {
+    pagesLoaded = true
+    if (!positionReady) {
+      return
+    }
     // Why: a hidden viewer cannot restore; keep its recorder disarmed until visible.
     if (container.clientHeight === 0) {
       observeVisibility()
@@ -230,6 +269,7 @@ export function createPdfViewerSession({
   eventBus.on('updateviewarea', handleUpdateViewArea)
   // Why: finding a match moves the reader without input on the scroll container.
   eventBus.on('find', markUserMoved)
+  eventBus.on('stairreaderreveal', markUserMoved)
 
   const dispose = (): void => {
     if (cancelled) {
@@ -249,6 +289,7 @@ export function createPdfViewerSession({
     eventBus.off('pagesloaded', handlePagesLoaded)
     eventBus.off('updateviewarea', handleUpdateViewArea)
     eventBus.off('find', markUserMoved)
+    eventBus.off('stairreaderreveal', markUserMoved)
     eventBus.off('scalechanging', handleScaleChanging)
     // Why: detach cancels renders and clears the find controller before worker destruction.
     try {

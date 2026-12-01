@@ -29,7 +29,7 @@ export function buildDevMenuBarApp(parentAppPath, parentBundleId) {
 
 export function buildMenuBarApp({
   appPath,
-  bundleId = 'com.stablyai.orca.menu-bar',
+  bundleId = 'com.ostair.desktop.menu-bar',
   singleArch = false
 } = {}) {
   if (process.platform !== 'darwin') {
@@ -72,5 +72,5 @@ export function buildMenuBarApp({
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
-  buildMenuBarApp()
+  buildMenuBarApp({ singleArch: process.argv.includes('--single-arch') })
 }

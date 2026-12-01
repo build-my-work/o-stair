@@ -1,3 +1,4 @@
+import { stairDocumentLinkKind } from '../../../../../../shared/stair/stair-document-link'
 import {
   filesystemPathHrefToFileUri,
   filesystemPathToFileUri,
@@ -121,7 +122,11 @@ export function resolveMarkdownLinkTarget(
     return null
   }
 
-  if (resolved.protocol === 'http:' || resolved.protocol === 'https:') {
+  if (
+    stairDocumentLinkKind(rawHref) ||
+    resolved.protocol === 'http:' ||
+    resolved.protocol === 'https:'
+  ) {
     return { kind: 'external', url: resolved.toString() }
   }
 
@@ -199,7 +204,7 @@ export function projectMarkdownHrefForClipboard(href: string): string | null {
   }
 
   const scheme = /^([A-Za-z][A-Za-z\d+.-]*):/.exec(projected)?.[1]?.toLowerCase()
-  if (!scheme) {
+  if (!scheme || stairDocumentLinkKind(projected)) {
     return projected
   }
   if (scheme !== 'http' && scheme !== 'https' && scheme !== 'file') {

@@ -45,6 +45,13 @@ export const uiStateAndMenuCommandsApi = {
     ipcRenderer.on('ui:openSkillShare', listener)
     return () => ipcRenderer.removeListener('ui:openSkillShare', listener)
   },
+  onStairLinkPending: (callback: () => void): (() => void) => {
+    const listener = () => callback()
+    ipcRenderer.on('ui:stairLinkPending', listener)
+    return () => ipcRenderer.removeListener('ui:stairLinkPending', listener)
+  },
+  consumePendingStairLink: (): Promise<string | null> =>
+    ipcRenderer.invoke('ui:consumePendingStairLink'),
   consumePendingSkillShare: (): Promise<string | null> =>
     ipcRenderer.invoke('ui:consumePendingSkillShare'),
   onBotLinkPending: (callback: () => void): (() => void) => {

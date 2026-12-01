@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react'
 import type { editor } from 'monaco-editor'
+import type { PendingEditorReveal } from '@/store/slices/editor/types/pending-editor-reveal'
 import { MAX_REVEAL_CONTENT_WAIT_FRAMES, performReveal } from './monaco-reveal'
 
 export type MonacoRevealScheduler = {
@@ -11,7 +12,8 @@ export type MonacoRevealScheduler = {
     column: number,
     matchLength: number,
     onApplied?: () => void,
-    canApply?: () => boolean
+    canApply?: () => boolean,
+    locateInContent?: PendingEditorReveal['locateInContent']
   ) => void
 }
 
@@ -49,7 +51,8 @@ export function useMonacoRevealScheduler(): MonacoRevealScheduler {
       column: number,
       matchLength: number,
       onApplied?: () => void,
-      canApply?: () => boolean
+      canApply?: () => boolean,
+      locateInContent?: PendingEditorReveal['locateInContent']
     ) => {
       cancelScheduledReveal()
       let waitFrames = 0
@@ -63,23 +66,31 @@ export function useMonacoRevealScheduler(): MonacoRevealScheduler {
             if (canApply?.() === false) {
               return
             }
-            const modelLineCount = editorInstance.getModel()?.getLineCount() ?? 0
-            if (line > 1 && modelLineCount < line && waitFrames < MAX_REVEAL_CONTENT_WAIT_FRAMES) {
+            const model = editorInstance.getModel()
+            const stillLoading = locateInContent
+              ? !model?.getValueLength()
+              : line > 1 && (model?.getLineCount() ?? 0) < line
+            if (stillLoading && waitFrames < MAX_REVEAL_CONTENT_WAIT_FRAMES) {
               // Async opens can mount an empty model; wait before the target line is clamped to 1.
               waitFrames += 2
               schedule()
               return
             }
 
-            performReveal(
-              editorInstance,
-              line,
-              column,
-              matchLength,
-              clearTransientRevealHighlight,
-              revealDecorationRef,
-              revealHighlightTimerRef
-            )
+            const position = locateInContent
+              ? locateInContent(model?.getValue() ?? '')
+              : { line, column }
+            if (position) {
+              performReveal(
+                editorInstance,
+                position.line,
+                position.column,
+                matchLength,
+                clearTransientRevealHighlight,
+                revealDecorationRef,
+                revealHighlightTimerRef
+              )
+            }
             onApplied?.()
           })
         })

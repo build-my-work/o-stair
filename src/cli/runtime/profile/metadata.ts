@@ -85,7 +85,7 @@ export function getPlatformUserDataPath(
   homeDir = homedir()
 ): string {
   if (platform === 'darwin') {
-    return join(homeDir, 'Library', 'Application Support', 'orca')
+    return join(homeDir, 'Library', 'Application Support', 'o-stair')
   }
   if (platform === 'win32') {
     const appData = process.env.APPDATA

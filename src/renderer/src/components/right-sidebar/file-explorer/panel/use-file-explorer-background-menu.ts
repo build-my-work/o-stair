@@ -21,7 +21,7 @@ export function useFileExplorerBackgroundMenu({
   displayDepth?: number
   worktreePath: string | null
   inlineInput: InlineInput | null
-  startNew: (type: 'file' | 'folder', parentPath: string, depth: number) => void
+  startNew: (type: 'file' | 'folder' | 'mindmap', parentPath: string, depth: number) => void
 }): UseFileExplorerBackgroundMenuResult {
   const [bgMenuOpen, setBgMenuOpen] = useState(false)
   const [bgMenuPoint, setBgMenuPoint] = useState({ x: 0, y: 0 })

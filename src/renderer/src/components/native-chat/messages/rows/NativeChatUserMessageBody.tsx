@@ -34,14 +34,16 @@ export function NativeChatUserMessageBody({
         structured={structuredAttachments}
         runtimeContext={runtimeContext}
         renderText={(text) => (
-          <NativeChatMarkdown
-            rowKey={messageId}
-            content={text}
-            variant="document"
-            slackMentions={drawnMarkdown !== undefined}
-            className="text-sm"
-            renderCodeBlock={NativeChatCodeBlock}
-          />
+          <div data-native-chat-quote-source="">
+            <NativeChatMarkdown
+              rowKey={messageId}
+              content={text}
+              variant="document"
+              slackMentions={drawnMarkdown !== undefined}
+              className="text-sm"
+              renderCodeBlock={NativeChatCodeBlock}
+            />
+          </div>
         )}
       />
     </NativeChatUserMessageFold>

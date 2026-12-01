@@ -1,3 +1,4 @@
+import { notionProjectBinding } from '../../project/stair-notion'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalString, requiredString } from '../rpc-param-primitives'
@@ -68,6 +69,7 @@ export const ProjectUpdate = lazyZodSchema(() =>
   z.object({
     projectId: requiredString('Missing project ID'),
     updates: z.object({
+      stairNotion: notionProjectBinding.nullable().optional(),
       localWindowsRuntimePreference: LocalWindowsRuntimePreference.optional()
     })
   })

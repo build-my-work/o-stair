@@ -1,3 +1,5 @@
+import { parseStairSourceId } from '../../shared/stair/stair-source-link'
+import { parseStairMindmapUrl } from '../../shared/stair/mindmap/mindmap-link'
 import {
   formatBotAccessRequestDeepLink,
   formatBotDeepLink,
@@ -16,6 +18,7 @@ import { formatConnectorLinkDeepLink, parseConnectorLinkDeepLink } from './conne
 import { PendingDeepLinkState } from './open-routing/skill-share-deep-link-state'
 
 export type DeepLink =
+  | { kind: 'stair-link'; url: string }
   | { kind: 'skill-share'; shareId: string }
   | { kind: 'bot-share'; shareId: string }
   | { kind: 'bot'; link: BotDeepLink }
@@ -23,6 +26,9 @@ export type DeepLink =
   | { kind: 'access-request'; link: BotAccessRequestDeepLink }
 
 function deepLinkOf(value: string): DeepLink | null {
+  if (value.startsWith('ostair://') && (parseStairMindmapUrl(value) || parseStairSourceId(value))) {
+    return { kind: 'stair-link', url: value }
+  }
   const accessRequest = parseBotAccessRequestDeepLink(value)
   if (accessRequest) {
     return { kind: 'access-request', link: accessRequest }
@@ -48,6 +54,7 @@ export class DeepLinkState {
   // Skill and bot shares keep the shared repeat-click and burst guard.
   private readonly skillShares: PendingDeepLinkState
   private readonly botShares: PendingDeepLinkState
+  private pendingStairLink: string | null = null
   private pendingBotLink: BotDeepLink | null = null
   // The latest link of each service, so a GitHub link never replaces a Linear one.
   private readonly pendingConnectorLinks = new Map<ConnectorLinkSource, ConnectorLinkDeepLink>()
@@ -75,7 +82,9 @@ export class DeepLinkState {
         this.botShares.capture([link.shareId], () => publish?.(link))
         continue
       }
-      if (link.kind === 'bot') {
+      if (link.kind === 'stair-link') {
+        this.pendingStairLink = link.url
+      } else if (link.kind === 'bot') {
         this.pendingBotLink = link.link
       } else if (link.kind === 'access-request') {
         this.pendingAccessRequest = link.link
@@ -85,6 +94,12 @@ export class DeepLinkState {
       publish?.(link)
     }
     return links.length > 0
+  }
+
+  consumeStairLink(): string | null {
+    const link = this.pendingStairLink
+    this.pendingStairLink = null
+    return link
   }
 
   consumeSkillShare(): string | null {
@@ -127,12 +142,14 @@ export class DeepLinkState {
   /** Pending links as launch arguments for another instance. */
   drainArguments(): string[] {
     const shareId = this.consumeSkillShare()
+    const stairLink = this.consumeStairLink()
     const bot = this.consumeBotLink()
     const connectorLinks = [...this.pendingConnectorLinks.values()]
     this.pendingConnectorLinks.clear()
     const accessRequest = this.consumeAccessRequest()
     const botShareId = this.consumeBotShare()
     return [
+      ...(stairLink ? [stairLink] : []),
       ...(shareId ? [`orca://skills/share/${shareId}`] : []),
       ...(bot ? [formatBotDeepLink(bot)] : []),
       ...connectorLinks.map(formatConnectorLinkDeepLink),

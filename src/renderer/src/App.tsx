@@ -44,6 +44,8 @@ import { useWindowVisibilityEffects } from './app-shell/chrome/use-window-visibi
 import { SpaceWindowStatePublisher } from './components/workspace-space/SpaceWindowStatePublisher'
 import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSshTerminalPanels'
 import { PluginShotReplayMount } from './components/plugins/view/PluginShotReplayMount'
+import { StairLocalNoteDialog } from './components/stair/StairQuoteActions'
+import { StairNotionNoteDialog } from './components/stair/StairNotionNotes'
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
 import { useAppStore } from './store'
@@ -115,6 +117,8 @@ function App(): React.JSX.Element {
         <ConfirmationDialogProvider>
           <BrowserPagePrompts />
           <AddToChatPointMenuHost />
+          <StairLocalNoteDialog />
+          <StairNotionNoteDialog />
           <LinkRoutingPreferenceDialogProvider>
             <AppBackgroundServices />
             {showsDockBadge && (

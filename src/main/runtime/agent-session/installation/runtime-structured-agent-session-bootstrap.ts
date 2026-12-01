@@ -1,3 +1,5 @@
+import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
+import { notionPageLink } from '../../../../shared/project/stair-notion'
 import { crewChatStatusChange } from '../../orchestration/crew/crew-changes'
 import { resolveHostStructuredAgentLaunchEnvironment } from '../launch/structured-agent-launch-support'
 import {
@@ -147,13 +149,28 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         logger
       )
     )
+    const botHost = context.botStructuredSessionHostDeps(() => context.requireStore())
     return {
       legacySessionTabIds: context.legacySessionTabIds,
       hostId: LOCAL_EXECUTION_HOST_ID,
       claimKeyId: context.claimKeyId,
       logger,
       ...context.structuredAgentCatalogDependencies(),
-      ...context.botStructuredSessionHostDeps(() => context.requireStore()),
+      ...botHost,
+      turnContext: {
+        ...botHost.turnContext,
+        projectNotionPage(location) {
+          const store = context.requireStore()
+          const repoId = getRepoIdFromWorktreeId(location.workspaceId)
+          const setup = store
+            .getProjectHostSetups?.()
+            .find((entry) => entry.repoId === repoId && entry.hostId === location.executionHostId)
+          const page =
+            setup &&
+            store.getProjects?.().find((entry) => entry.id === setup.projectId)?.stairNotion
+          return page ? (notionPageLink(page.url)?.url ?? null) : null
+        }
+      },
       claudeCliFlags: claudeCliFlagSupport,
       usageLimitAutoContinue: context.usageLimitAutoContinueHostDeps(),
       idleSweep: { idleMs: () => nativeChatIdleStopMs(context.requireStore().getSettings()) },

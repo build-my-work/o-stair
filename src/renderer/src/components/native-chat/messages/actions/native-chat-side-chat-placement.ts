@@ -30,7 +30,8 @@ export type NativeChatSideChatPlacement = {
  *  selected where Fork puts it. The claim holds until then, however long main takes to draw the move. */
 export function beginNativeChatSideChatPlacement(
   worktreeId: string,
-  sourceTabId: string
+  sourceTabId: string,
+  mayFocus?: () => boolean
 ): NativeChatSideChatPlacement {
   const initial = useAppStore.getState()
   const before = selectionOf(initial, worktreeId, undefined, undefined)
@@ -62,6 +63,9 @@ export function beginNativeChatSideChatPlacement(
     retire()
     const state = useAppStore.getState()
     if (!state.unifiedTabsByWorktree[worktreeId]?.some((tab) => tab.id === tabId)) {
+      return
+    }
+    if (mayFocus && !mayFocus()) {
       return
     }
     state.activateTab(tabId, { worktreeId })

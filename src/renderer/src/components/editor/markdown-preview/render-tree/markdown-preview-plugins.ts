@@ -25,7 +25,7 @@ const markdownPreviewSanitizeSchema = {
   protocols: {
     ...defaultSchema.protocols,
     // Why: keep file:// through sanitize so the click handler can open the target.
-    href: [...(defaultSchema.protocols?.href ?? []), 'file'],
+    href: [...(defaultSchema.protocols?.href ?? []), 'file', 'ostair'],
     src: [...(defaultSchema.protocols?.src ?? []), 'file']
   },
   attributes: {

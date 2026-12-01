@@ -1,6 +1,7 @@
 import {
   Ellipsis,
   ExternalLink,
+  BookOpen,
   History,
   Monitor,
   RotateCcw,
@@ -24,6 +25,10 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useAppStore } from '@/store/index'
+import { resolveBrowserWorkspaceOwner } from '@/lib/browser/workspace/browser-workspace-source-resolution'
+import { resolveNativeChatHttpLinkSourceOwner } from '@/components/native-chat/links/actions/native-chat-http-link-source-owner'
+import { selectNoteBinding } from '@/components/stair/StairNotionNotes'
+import { openOwnedHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { formatOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import type { BrowserViewportPresetId } from '../../../../../../shared/browser/workspaces/browser-workspace-types'
 import type {
@@ -101,6 +106,12 @@ export function BrowserToolbarMenuDropdown({
 }: BrowserToolbarMenuDropdownProps): React.JSX.Element {
   const t = useTranslate()
   const keybindings = useAppStore((s) => s.keybindings)
+  const worktreeId = useAppStore((state) =>
+    menuOpen ? resolveBrowserWorkspaceOwner(state, browserPageId)?.worktreeId : undefined
+  )
+  const projectPage = useAppStore((state) =>
+    worktreeId ? selectNoteBinding(state, worktreeId)?.url : undefined
+  )
   const historyShortcut = formatOptionalShortcutLabel('browser.showHistory', keybindings)
   const findShortcut = formatOptionalShortcutLabel('browser.find', keybindings)
   const hardReloadShortcut = formatOptionalShortcutLabel('browser.hardReload', keybindings)
@@ -194,6 +205,26 @@ export function BrowserToolbarMenuDropdown({
 
           <DropdownMenuSeparator />
 
+          {projectPage && worktreeId ? (
+            <DropdownMenuItem
+              onSelect={() =>
+                overflow.deferUntilClose(() =>
+                  openOwnedHttpLink(projectPage, {
+                    sourceOwner: resolveNativeChatHttpLinkSourceOwner(
+                      useAppStore.getState(),
+                      worktreeId
+                    ),
+                    worktreeId,
+                    forceInApp: true,
+                    allowRemoteInApp: true
+                  })
+                )
+              }
+            >
+              <BookOpen className="size-3.5" />
+              {t('stair.notion.openProject', 'Open project Notion page')}
+            </DropdownMenuItem>
+          ) : null}
           {pageActions.onHardReload ? (
             <DropdownMenuItem onSelect={pageActions.onHardReload}>
               <RotateCcw className="size-3.5" />

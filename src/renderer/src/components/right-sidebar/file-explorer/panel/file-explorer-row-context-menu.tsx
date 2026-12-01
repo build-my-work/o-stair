@@ -156,6 +156,13 @@ export function FileExplorerRowContextMenu({
       </ContextMenuItem>
       <ContextMenuItem
         disabled={writesBlocked}
+        onSelect={() => onStartNew('mindmap', targetDir, targetDepth)}
+      >
+        <FilePlus />
+        {t('stair.mindmap.new', 'New Mind Map')}
+      </ContextMenuItem>
+      <ContextMenuItem
+        disabled={writesBlocked}
         onSelect={() => onStartNew('folder', targetDir, targetDepth)}
       >
         <FolderPlus />

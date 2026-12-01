@@ -61,7 +61,11 @@ function executionHostIdFor(target: RuntimeClientTarget): ExecutionHostId {
 }
 
 /** A side chat (`/btw`) opens beside its source; its question, if any, is the fork's first message. */
-export type NativeChatSideChatRequest = { question?: string }
+export type NativeChatSideChatRequest = {
+  question?: string
+  draft?: string
+  mayFocus?: () => boolean
+}
 
 /** Whether a side question reached the fork; `unconfirmed` may have. */
 export type NativeChatSideQuestionDelivery = 'sent' | 'failed' | 'unconfirmed'
@@ -88,7 +92,10 @@ export async function launchNativeChatFork(
       // A side chat is selected once it sits beside its source.
       activate: request.side === undefined,
       surfaceAddress: request.surfaceAddress,
-      ...(question ? { prompt: question, promptKeptByCaller: true as const } : {})
+      ...(question ? { prompt: question, promptKeptByCaller: true as const } : {}),
+      ...(request.side?.draft
+        ? { prompt: request.side.draft, promptDelivery: 'draft' as const }
+        : {})
     })
   } catch (error) {
     reportNativeChatForkFailure(request.agent, error, false)

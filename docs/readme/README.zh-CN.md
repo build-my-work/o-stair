@@ -1,6 +1,12 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <img src="../../resources/build/o-stair.png" alt="" width="64" valign="middle" /> O Stair
 </h1>
+
+O Stair 把 T Stair 的阅读和笔记功能迁到了 Orca。在项目文件树打开 PDF 或 EPUB，可续读、标记原文，或把选段送到笔记和聊天。Markdown、代码、聊天消息和内置浏览器中的文字也可以摘录。在支持侧聊的会话中，选中一句话即可单独追问。
+
+新建项目时可以粘贴 Notion 页面链接，已有项目可以在项目设置中绑定页面。选择 Codex 账号后，可检查页面访问权限，把摘录保存到子页面。在文件树中新建 Drawnix 导图，可以编辑带图片的 Anki 卡片。Agent 可通过 `orca file mindmap-read`、`mindmap-create` 和 `mindmap-update` 读取节点、创建导图和按版本批量修改。
+
+运行 `pnpm install --frozen-lockfile` 和 `pnpm -C mobile install --frozen-lockfile` 安装桌面端和移动网页版依赖，再用 `pnpm build:mac` 构建本地 macOS 应用。下方的徽章和下载链接来自上游 Orca。
 
 <p align="center">
   <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub Star 数" /></a>

@@ -1,3 +1,4 @@
+import type { MonacoRevealScheduler } from './use-monaco-reveal-scheduler'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import type { editor, IRange } from 'monaco-editor'
 import type { useContextualCopySetup } from '../contextual-copy/useContextualCopySetup'
@@ -35,14 +36,7 @@ export type MonacoEditorMountParams = {
   setAutoHeightContentHeight: Dispatch<SetStateAction<number | null>>
   setEditorCursorLine: (fileId: string, line: number) => void
   setupCopy: ReturnType<typeof useContextualCopySetup>['setupCopy']
-  queueReveal: (
-    editorInstance: editor.IStandaloneCodeEditor,
-    line: number,
-    column: number,
-    matchLength: number,
-    onApplied?: () => void,
-    canApply?: () => boolean
-  ) => void
+  queueReveal: MonacoRevealScheduler['queueReveal']
   contentSync: {
     contentRef: MutableRefObject<string>
     lastSyncedContentRef: MutableRefObject<string>

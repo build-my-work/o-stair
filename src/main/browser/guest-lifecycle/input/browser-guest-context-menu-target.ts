@@ -1,4 +1,10 @@
 import type { WebContents } from 'electron'
+import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
+import {
+  readWebSelectionAnchor,
+  webSelectionAnchorScript,
+  type WebSelectionAnchor
+} from '../../../../shared/stair/web-selection-anchor'
 import {
   normalizeBrowserNavigationUrl,
   normalizeExternalBrowserUrl,
@@ -38,10 +44,64 @@ export function isContextMenuFromInjectedPress(guest: WebContents): boolean {
   return true
 }
 
-export function readGuestContextMenuTarget(
+async function readGuestSelectionAnchor(
   guest: WebContents,
   params: Electron.ContextMenuParams
-): BrowserContextMenuTarget {
+): Promise<WebSelectionAnchor | undefined> {
+  const text = params.selectionText
+  if (params.isEditable || !text?.trim() || text.length > 8000) {
+    return undefined
+  }
+  try {
+    const frame = params.frame
+    const url = URL.parse(params.frameURL || params.pageURL)
+    // Quoting a cross-origin frame discloses only what the user selected there.
+    if (
+      !frame ||
+      !url ||
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      frame.url !== url.href ||
+      frame.origin !== url.origin ||
+      frame.origin !== guest.mainFrame.origin
+    ) {
+      return undefined
+    }
+    const result: unknown = await withTimeout(
+      frame.executeJavaScript(`(() => {
+      const selection = document.getSelection();
+      if (!selection || selection.isCollapsed || selection.rangeCount !== 1) return;
+      const text = selection.toString();
+      if (text.length > 8000) return;
+      return { text, url: location.href, anchor: (${webSelectionAnchorScript})(selection.getRangeAt(0)) };
+    })()`),
+      250,
+      undefined
+    )
+    if (
+      !frame.detached &&
+      frame.url === url.href &&
+      typeof result === 'object' &&
+      result !== null &&
+      'url' in result &&
+      result.url === url.href &&
+      'text' in result &&
+      result.text === text &&
+      'anchor' in result
+    ) {
+      return readWebSelectionAnchor(result.anchor)
+    }
+  } catch {
+    // Navigation and detached frames still allow the native selected text to be quoted.
+  }
+  return undefined
+}
+
+export async function readGuestContextMenuTarget(
+  guest: WebContents,
+  params: Electron.ContextMenuParams
+): Promise<BrowserContextMenuTarget> {
   // Normalizing an empty link creates a truthy blank-page URL and a spurious Open Link item.
   const rawLinkUrl = params.linkURL || ''
   return {
@@ -55,6 +115,9 @@ export function readGuestContextMenuTarget(
         : null,
     // Native selection lets Copy bypass page oncopy handlers.
     selectionText: params.selectionText ?? '',
+    ...(params.selectionText && params.frameURL
+      ? { selectionFrameUrl: redactKagiSessionToken(params.frameURL) }
+      : {}),
     ...readGuestNavigationState(guest),
     editable: params.isEditable
       ? {
@@ -70,7 +133,8 @@ export function readGuestContextMenuTarget(
     image:
       params.mediaType === 'image' && params.srcURL
         ? { url: params.srcURL, canCopy: params.hasImageContents }
-        : null
+        : null,
+    selectionAnchor: await readGuestSelectionAnchor(guest, params)
   }
 }
 
@@ -87,7 +151,15 @@ function boundStreamedContextMenu(menu: BrowserContextMenuTarget): BrowserContex
     ...menu,
     pageUrl: fitsStreamedMenu(menu.pageUrl) ? menu.pageUrl : '',
     linkUrl: fitsStreamedMenu(menu.linkUrl) ? menu.linkUrl : null,
+    selectionFrameUrl: fitsStreamedMenu(menu.selectionFrameUrl)
+      ? menu.selectionFrameUrl
+      : undefined,
     selectionText: fitsStreamedMenu(menu.selectionText) ? menu.selectionText : '',
+    selectionAnchor:
+      fitsStreamedMenu(menu.selectionText) &&
+      fitsStreamedMenu(menu.selectionFrameUrl ?? menu.pageUrl)
+        ? menu.selectionAnchor
+        : undefined,
     image: menu.image && fitsStreamedMenu(menu.image.url) ? menu.image : null
   }
 }
@@ -97,13 +169,20 @@ export function watchInjectedGuestContextMenus(
   guest: WebContents,
   onMenu: (menu: BrowserContextMenuTarget) => void
 ): () => void {
+  let menuId = 0
   const listener = (_event: Electron.Event, params: Electron.ContextMenuParams): void => {
     if (isContextMenuFromInjectedPress(guest)) {
-      onMenu(boundStreamedContextMenu(readGuestContextMenuTarget(guest, params)))
+      const id = ++menuId
+      void readGuestContextMenuTarget(guest, params).then((menu) => {
+        if (menuId === id && !guest.isDestroyed()) {
+          onMenu(boundStreamedContextMenu(menu))
+        }
+      })
     }
   }
   guest.on('context-menu', listener)
   return () => {
+    menuId++
     if (!guest.isDestroyed()) {
       guest.off('context-menu', listener)
     }

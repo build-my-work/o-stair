@@ -122,7 +122,9 @@ export function useNativeChatFork(input: {
       }
       inFlight.current = true
       setPendingItemId(throughItemId)
-      const placement = side ? beginNativeChatSideChatPlacement(worktreeId, tabId) : undefined
+      const placement = side
+        ? beginNativeChatSideChatPlacement(worktreeId, tabId, side.mayFocus)
+        : undefined
       let outcome: NativeChatForkOutcome = {}
       return launchNativeChatFork({
         agent,
@@ -265,6 +267,6 @@ export function useNativeChatPaneFork(
     contextFloor: chat.contextFloor,
     sessionForkSupport: chat.forkSupport
   })
-  const sideChat = useNativeChatSideChat(fork)
+  const sideChat = useNativeChatSideChat(fork, worktreeId, pane.sessionId)
   return useMemo(() => ({ fork, sideChat }), [fork, sideChat])
 }

@@ -62,12 +62,20 @@ export function structuredAgentSessionRideAlong(
   let plan: Awaited<ReturnType<typeof readPlan>> = null
   let results: AutomationResultNote[] = []
   let mentions: string | null = null
+  let notionPage: string | null = null
   /** The provider context the plan was read against; its receipt lands only in that one. */
   let context: string | null = null
   let held: string | null | undefined
   return {
     claim: async (fence, scope) => {
       const record = ctx.record?.()
+      if (
+        record &&
+        agentSessionSendDeliversStoppedHistory(submission, body) &&
+        body.blocks.some((block) => block.type === 'text' && block.text.trim())
+      ) {
+        notionPage = ctx.turnContext?.projectNotionPage?.(record.location) ?? null
+      }
       context = record ? agentSessionInstructionsContext(record) : null
       held = record ? (record.instructionsKey ?? null) : undefined
       const [read, named] = await Promise.all([
@@ -81,7 +89,17 @@ export function structuredAgentSessionRideAlong(
       results = await carriedAutomationResults(ctx.journal, scope, submission, body)
       await markAutomationResultsRead(ctx.journal, results, submission.clientMessageId, fence)
     },
-    outgoing: (sent) => {
+    outgoing: (original) => {
+      // The journal keeps exactly what the person typed, including across retries and provider restarts.
+      const sent: AgentJournalMessageItem = notionPage
+        ? {
+            ...original,
+            blocks: [
+              ...original.blocks,
+              { type: 'text', text: `<project_notion_page>${notionPage}</project_notion_page>` }
+            ]
+          }
+        : original
       // A plan may only vouch for what the launch gave, with nothing to say.
       const text = plan?.text || null
       const own =

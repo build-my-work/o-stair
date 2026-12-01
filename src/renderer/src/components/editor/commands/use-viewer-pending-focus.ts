@@ -2,7 +2,10 @@ import { useEffect, type RefObject } from 'react'
 import { useAppStore } from '@/store/index'
 import { matchesPendingEditorFocusRequest } from './pending-editor-focus-request'
 
-export type ViewerFocusPane = { file: { id: string; worktreeId: string }; viewStateId: string }
+export type ViewerFocusPane = {
+  file: { id: string; worktreeId: string; relativePath?: string }
+  viewStateId: string
+}
 
 /**
  * Claims an open's focus handoff for a viewer that has no text editor (PDF), so keys like

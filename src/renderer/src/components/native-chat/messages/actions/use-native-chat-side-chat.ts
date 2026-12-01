@@ -1,4 +1,7 @@
-import { useContext, useLayoutEffect, useMemo, useState } from 'react'
+import { addQuoteToWorkspaceChat } from '../../selection-quotes/native-chat-workspace-selection'
+import { requestNativeChatComposerFocus } from '../../composer/focus/native-chat-composer-focus-intent'
+import { useAppStore } from '@/store/index'
+import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import {
   NativeChatForkContext,
@@ -18,17 +21,23 @@ export type NativeChatSideChat = {
   finishedForkItemId: string | null
   /** Starts one; the reason when it can't start now, else whether it started (with a question:
    *  whether the question went out). */
-  open: (question: string) => Promise<{ refused: string } | { started: boolean }>
+  open: (
+    question: string,
+    draft?: { text: string; mayFocus: () => boolean }
+  ) => Promise<{ refused: string } | { started: boolean }>
   /** The transcript's newest response that offers Fork, as drawn. */
   reportForkPoint: (point: NativeChatSideChatForkPoint) => void
 }
 
 /** Undefined where Orca can't fork this chat, so `/btw` stays the agent's. */
 export function useNativeChatSideChat(
-  fork: NativeChatForkSurface | undefined
+  fork: NativeChatForkSurface | undefined,
+  worktreeId: string | null,
+  sourceSessionId: string
 ): NativeChatSideChat | undefined {
   // Nothing drawn yet means no response to fork through.
   const [point, reportForkPoint] = useState<NativeChatSideChatForkPoint>({ kind: 'no-reply' })
+  const lastSideChat = useRef<{ sourceSessionId: string; sessionId: string } | null>(null)
   const t = useTranslate()
   return useMemo(() => {
     if (!fork) {
@@ -58,16 +67,39 @@ export function useNativeChatSideChat(
       notReadyReason: 'refused' in now ? now.refused : null,
       finishedForkItemId,
       reportForkPoint,
-      open: async (question) => {
+      open: async (question, draft) => {
+        const existing = lastSideChat.current
+        if (draft && worktreeId && existing?.sourceSessionId === sourceSessionId) {
+          const tab = useAppStore
+            .getState()
+            .unifiedTabsByWorktree[worktreeId]?.find((tab) => tab.entityId === existing.sessionId)
+          if (
+            tab &&
+            addQuoteToWorkspaceChat(
+              worktreeId,
+              { kind: 'structured-session', sessionId: existing.sessionId },
+              draft.text
+            )
+          ) {
+            requestNativeChatComposerFocus(tab.id)
+            return { started: true }
+          }
+        }
         const next = start()
         if ('refused' in next) {
           return next
         }
-        const outcome = await fork.request(next.throughItemId, question ? { question } : {})
+        const outcome = await fork.request(
+          next.throughItemId,
+          draft ? { draft: draft.text, mayFocus: draft.mayFocus } : question ? { question } : {}
+        )
+        if (draft && outcome?.chat) {
+          lastSideChat.current = { sourceSessionId, sessionId: outcome.chat.sessionId }
+        }
         return { started: question ? outcome?.question === 'sent' : outcome?.chat !== undefined }
       }
     }
-  }, [fork, point, t])
+  }, [fork, point, t, worktreeId, sourceSessionId])
 }
 
 /** What the transcript needs to find the response `/btw` forks through; undefined where nothing

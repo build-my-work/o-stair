@@ -1,6 +1,12 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <img src="resources/build/o-stair.png" alt="" width="64" valign="middle" /> O Stair
 </h1>
+
+O Stair brings T Stair’s reading and note-taking workflow to Orca. Open a PDF or EPUB in the project file tree to resume reading, highlight a passage, or send it to a note or chat. Text selected in Markdown, code, chat messages, and browser pages can also become notes. Select a passage in a supported agent conversation to ask about it in a side chat.
+
+Create a project from a Notion page link, or bind an existing project in its settings. Choose a Codex account there to check page access and save excerpts to child pages. In the file tree, create a Drawnix mind map to edit Anki cards with images. The CLI exposes outline and revision-based edits through `orca file mindmap-read`, `mindmap-create`, and `mindmap-update`.
+
+Install the desktop and mobile-web dependencies with `pnpm install --frozen-lockfile` and `pnpm -C mobile install --frozen-lockfile`, then build the local macOS app with `pnpm build:mac`. The badges and downloads below refer to upstream Orca.
 
 <p align="center">
   <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>

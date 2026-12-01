@@ -1,3 +1,4 @@
+import type { StairNotionBinding } from './stair-notion'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { RepoIcon } from '../repository/appearance/repo-icon'
 import type { GitRemoteIdentity } from '../git/remotes/git-remote-identity'
@@ -24,6 +25,7 @@ export type Project = {
   gitRemoteIdentity?: GitRemoteIdentity
   /** Local Windows projects inherit the global runtime default unless this override is set. */
   localWindowsRuntimePreference?: LocalWindowsRuntimePreference
+  stairNotion?: StairNotionBinding | null
   sourceRepoIds: string[]
   createdAt: number
   updatedAt: number
@@ -31,7 +33,7 @@ export type Project = {
 
 export type ProjectUpdateArgs = {
   projectId: string
-  updates: Partial<Pick<Project, 'localWindowsRuntimePreference'>>
+  updates: Partial<Pick<Project, 'localWindowsRuntimePreference' | 'stairNotion'>>
 }
 
 export type ProjectHostSetupState = 'ready' | 'not-set-up' | 'setting-up' | 'error' | 'unsupported'

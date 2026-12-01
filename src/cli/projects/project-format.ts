@@ -16,7 +16,9 @@ export function formatProjectList(result: { projects: Project[] }): string {
       const identity = project.providerIdentity
         ? `${project.providerIdentity.provider}:${project.providerIdentity.owner}/${project.providerIdentity.repo}`
         : 'no-provider'
-      return `${project.id}  ${project.displayName}  ${identity}`
+      return [project.id, project.displayName, identity, project.stairNotion?.url]
+        .filter(Boolean)
+        .join('  ')
     })
     .join('\n')
 }

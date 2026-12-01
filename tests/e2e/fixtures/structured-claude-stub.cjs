@@ -2,6 +2,7 @@
 const { execFileSync } = require('node:child_process')
 const { randomUUID } = require('node:crypto')
 const fs = require('node:fs')
+const path = require('node:path')
 
 const [launchLog, ...args] = process.argv.slice(2)
 fs.appendFileSync(launchLog, `${JSON.stringify({ pid: process.pid, args })}\n`)
@@ -240,7 +241,12 @@ function startTurn(frame) {
   }
   const slow = prompt.includes('slow')
   const pluginUi = prompt.includes('plugin-ui')
-  const replyText = prompt.includes('long-reply') ? longReply() : 'Stub reply.'
+  const forkFixture = prompt.includes('fork-fixture')
+  const replyText = forkFixture
+    ? 'First excerpt. Second excerpt.'
+    : prompt.includes('long-reply')
+      ? longReply()
+      : 'Stub reply.'
   if (prompt.includes('plugin-focus')) {
     write({
       type: 'system',
@@ -273,18 +279,53 @@ function startTurn(frame) {
           uuid: randomUUID()
         })
       }
-      write({
+      const answer = {
         type: 'assistant',
         uuid: randomUUID(),
         session_id: sessionId,
         parent_tool_use_id: null,
         message: {
           id: randomUUID(),
+          type: 'message',
           role: 'assistant',
           model: 'claude-fake',
           content: [{ type: 'text', text: replyText }]
         }
-      })
+      }
+      if (forkFixture) {
+        // The SDK copies the provider's native history when Orca requests a side chat.
+        const config =
+          process.env.CLAUDE_CONFIG_DIR || path.join(require('node:os').homedir(), '.claude')
+        const cwd = process.cwd()
+        const directory = path.join(config, 'projects', cwd.replace(/[^a-zA-Z0-9]/g, '-'))
+        fs.mkdirSync(directory, { recursive: true })
+        const base = {
+          sessionId,
+          isSidechain: false,
+          cwd,
+          version: '2.1.280',
+          timestamp: new Date().toISOString()
+        }
+        const user = {
+          ...base,
+          type: 'user',
+          parentUuid: null,
+          uuid: frame.uuid || randomUUID(),
+          message: frame.message
+        }
+        const response = {
+          ...base,
+          type: 'assistant',
+          parentUuid: user.uuid,
+          uuid: answer.uuid,
+          message: answer.message
+        }
+        fs.appendFileSync(
+          path.join(directory, `${sessionId}.jsonl`),
+          `${[user, response].map((row) => JSON.stringify(row)).join('\n')}\n`
+        )
+      }
+      write(answer)
       write({
         type: 'result',
         subtype: 'success',

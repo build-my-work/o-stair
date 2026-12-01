@@ -471,6 +471,9 @@ import {
   TerminalArtifactFileChunk,
   TerminalArtifactFileWrite
 } from './filesystem/files-terminal-artifact-params'
+import { MindmapCreate, MindmapRead, MindmapUpdate } from './filesystem/mindmap-params'
+import { AppendStairNote } from './filesystem/stair-note-params'
+import { StairReaderRead, StairReaderUpdate } from './filesystem/stair-reader-params'
 import { BindableAccounts, ValidateAccountBinding } from './github/github-account-binding-params'
 import { UploadGitHubAttachment } from './github/github-attachment-params'
 import { CreateIssue, Issue, IssueComment, UpdateIssue } from './github/github-issue-params'
@@ -820,6 +823,7 @@ import {
   PreflightDetectRemoteWindowsTerminalCapabilities,
   PreflightProjectAgentDetection
 } from './preflight/preflight-params'
+import { NotionChildren, NotionSave, NotionSignIn } from './projects/notion-params'
 import {
   ProjectHostSetupClone,
   ProjectHostSetupCreate,
@@ -1649,6 +1653,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'emulator.type': TypeParams,
   'emulator.unregisterActive': EmulatorUnregisterActiveParams,
   'environment.doctor': EnvironmentDoctorParams,
+  'files.appendStairNote': AppendStairNote,
   'files.browseServerDir': ServerDirectoryBrowse,
   'files.commitUpload': FileCommitUpload,
   'files.copy': FileCopy,
@@ -1660,6 +1665,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.list': WorktreeSelector,
   'files.listAll': FileListAll,
   'files.listMarkdownDocuments': WorktreeSelector,
+  'files.mindmapCreate': MindmapCreate,
+  'files.mindmapRead': MindmapRead,
+  'files.mindmapUpdate': MindmapUpdate,
   'files.open': FileOpenTab,
   'files.openDiff': FileOpenDiff,
   'files.pathsExist': FilePathsExist,
@@ -1682,6 +1690,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'files.saveCommit': FileSaveCommit,
   'files.search': FileSearch,
   'files.searchPaths': FilePathSearch,
+  'files.stairReaderRead': StairReaderRead,
+  'files.stairReaderUpdate': StairReaderUpdate,
   'files.stat': FileTreePath,
   'files.statTerminalArtifact': TerminalArtifactFile,
   'files.unwatch': FileUnwatch,
@@ -2145,6 +2155,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'preflight.installedAgents': PreflightAgentDetection,
   'preflight.refreshAgents': PreflightAgentRefresh,
   'project.list': null,
+  'project.notionChildren': NotionChildren,
+  'project.notionSave': NotionSave,
+  'project.notionSignIn': NotionSignIn,
   'project.update': ProjectUpdate,
   'projectGroup.checkHooks': ProjectGroupHooksCheck,
   'projectGroup.create': ProjectGroupCreate,

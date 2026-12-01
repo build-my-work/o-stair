@@ -7183,7 +7183,6 @@
           "a8149a3a5a": "Nom",
           "11fd2a7db8": "Dépôt Git",
           "c7b9f94456": "Créer un nouveau projet",
-          "b100311784": "Nommez-le et Orca créera un vrai projet avec des valeurs par défaut sensées.",
           "685b5eefe1": "{{kind}} dans {{parent}}",
           "2a762f3b19": "Vérification de Git sur cet hôte...",
           "fe1e616c5b": "Git est requis pour créer un projet.",
@@ -31607,6 +31606,101 @@
       "submenuNote": "Non officiellement pris en charge. Activé à votre discrétion.",
       "turnOff": "Désactiver l'utilisation",
       "turnOnAction": "Activer…"
+    }
+  },
+  "stair": {
+    "chat": {
+      "ask": "Poser la question dans un chat parallèle",
+      "other": "Autre chat…",
+      "side": {
+        "failed": "Impossible d’ouvrir le chat parallèle."
+      }
+    },
+    "epub": {
+      "contents": "Table des matières",
+      "larger": "Agrandir le texte",
+      "loading": "Ouverture de l’EPUB…",
+      "next": "Suivant",
+      "openFailed": "Impossible d’ouvrir l’EPUB.",
+      "pageFailed": "Impossible d’ouvrir ce chapitre.",
+      "previous": "Précédent",
+      "smaller": "Réduire le texte",
+      "smallerSymbol": "A−",
+      "largerSymbol": "A+"
+    },
+    "mindmap": {
+      "conflict": "La carte mentale a été modifiée sur le disque. Vos modifications restent ouvertes.",
+      "copied": "Lien vers la carte mentale copié.",
+      "copyFailed": "Impossible de copier le lien vers la carte mentale.",
+      "copyLink": "Copier le lien vers la carte mentale",
+      "create": "Créer une carte mentale",
+      "exists": "Une carte mentale existe déjà à cet emplacement.",
+      "invalid": "Ce fichier n’est pas un tableau Drawnix valide.",
+      "invalidLink": "Lien de carte mentale non valide.",
+      "new": "Nouvelle carte mentale",
+      "noRemote": "Un lien portable nécessite un dépôt enregistré avec un dépôt distant Git.",
+      "processing": "Les images des cartes sont en cours de traitement.",
+      "repoRequired": "Le lien de la carte mentale doit correspondre à un seul dépôt sur cet hôte.",
+      "tooLarge": "La carte mentale dépasse la limite de 8 Mio."
+    },
+    "note": {
+      "add": "Ajouter une note",
+      "choose": "Choisir une note…",
+      "failed": "Impossible d’enregistrer la sélection.",
+      "path": "Fichier Markdown du projet",
+      "save": "Enregistrer la sélection",
+      "saved": "Sélection enregistrée dans la note"
+    },
+    "notion": {
+      "apply": "Enregistrer la page",
+      "bindFailed": "Impossible d’enregistrer la page Notion du projet.",
+      "bindHint": "Enregistrez des extraits de l’espace de travail dans les sous-pages de cette page Notion avec le compte Codex sélectionné.",
+      "check": "Vérifier l’accès",
+      "choose": "Choisir une page",
+      "connected": "Notion est connecté.",
+      "copy": "Copier l’extrait",
+      "create": "Créer une sous-page",
+      "createProjectDescription": "Saisissez un nom de projet ou collez l’URL d’une page Notion pour l’ouvrir dans un nouveau dossier de projet.",
+      "createdUnbound": "Le dossier a été créé. Enregistrez l’URL Notion dans les paramètres du projet pour terminer l’association.",
+      "default": "Utiliser comme note par défaut du projet",
+      "defaultFailed": "Impossible de modifier la note par défaut.",
+      "excerpt": "Extrait",
+      "finish": "Terminez la connexion dans le navigateur, puis vérifiez l’accès.",
+      "folder": "Chemin de la page Notion",
+      "folderInUse": "Ce dossier de projet existe déjà. Choisissez un autre emplacement ou associez la page dans les paramètres du projet.",
+      "invalid": "Saisissez l’URL complète d’une page Notion.",
+      "loading": "Chargement des pages Notion…",
+      "note": "Note Notion",
+      "open": "Ouvrir la note",
+      "openProject": "Ouvrir la page Notion du projet",
+      "pageTitle": "Titre de la page",
+      "projectFolder": "Dossier du projet Notion",
+      "projectPage": "Page Notion du projet",
+      "readable": "Accès à la page confirmé",
+      "reload": "Recharger",
+      "root": "Racine du projet",
+      "save": "Enregistrer l’extrait",
+      "saved": "Enregistré dans",
+      "saving": "Enregistrement de l’extrait…",
+      "signIn": "Se connecter",
+      "updated": "Page du projet mise à jour."
+    },
+    "reader": {
+      "export": "Exporter en Markdown",
+      "highlight": "Surligner",
+      "highlights": "Surlignages",
+      "limit": "Supprimez un surlignage avant d’en ajouter un autre.",
+      "page": "Page {{page}}",
+      "progressFailed": "Impossible d’enregistrer la progression de lecture.",
+      "rangeMissing": "Impossible de retrouver le passage sélectionné.",
+      "readFailed": "Impossible de charger les surlignages.",
+      "remove": "Supprimer",
+      "saveFailed": "Impossible d’enregistrer le surlignage.",
+      "sourceChanged": "Le fichier source a été modifié. Votre citation reste disponible."
+    },
+    "source": {
+      "chat": "Message du chat",
+      "unavailable": "Impossible d’ouvrir la sélection d’origine."
     }
   }
 }

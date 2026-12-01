@@ -7,6 +7,7 @@ export type PendingEditorReveal = {
   viewStateId?: string
   canApply?: () => boolean
   onApplied?: () => void
+  locateInContent?: (content: string) => { line: number; column: number } | null
 }
 
 export type PendingEditorFocusRequest = {

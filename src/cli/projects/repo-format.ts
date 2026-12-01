@@ -16,8 +16,14 @@ export function formatRepoList(result: RuntimeRepoList): string {
     .join('\n')
 }
 
-export function formatRepoShow(result: { repo: Record<string, unknown> }): string {
-  return Object.entries(result.repo)
+export function formatRepoShow(result: {
+  repo: Record<string, unknown>
+  notionPageUrl?: string
+}): string {
+  return Object.entries({
+    ...result.repo,
+    ...(result.notionPageUrl ? { notionPageUrl: result.notionPageUrl } : {})
+  })
     .map(
       ([key, value]) =>
         `${key}: ${typeof value === 'object' ? JSON.stringify(value) : String(value)}`

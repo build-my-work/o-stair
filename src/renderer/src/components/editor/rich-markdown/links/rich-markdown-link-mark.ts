@@ -1,3 +1,4 @@
+import { stairDocumentLinkKind } from '../../../../../../shared/stair/stair-document-link'
 import { mergeAttributes, type PasteRuleFinder, type PasteRuleMatch } from '@tiptap/core'
 import Link from '@tiptap/extension-link'
 import {
@@ -5,8 +6,11 @@ import {
   splitAtProseUrlTerminators
 } from '../../../../../../shared/text/prose-url-boundary'
 
-function isFileUri(href: unknown): href is string {
-  return typeof href === 'string' && /^file:/i.test(href.trim())
+function isWorkspaceUri(href: unknown): href is string {
+  return (
+    typeof href === 'string' &&
+    (/^file:/i.test(href.trim()) || Boolean(stairDocumentLinkKind(href)))
+  )
 }
 
 // Linkify reads CJK punctuation as part of a url, so pasted text is matched one prose piece at a time.
@@ -51,13 +55,13 @@ export const RichMarkdownLink = Link.extend({
     return [
       {
         tag: 'a[href]',
-        getAttrs: (dom) => (isFileUri(dom.getAttribute('href')) ? null : false)
+        getAttrs: (dom) => (isWorkspaceUri(dom.getAttribute('href')) ? null : false)
       },
       ...(this.parent?.() ?? [])
     ]
   },
   renderHTML({ HTMLAttributes, mark }) {
-    if (isFileUri(HTMLAttributes.href)) {
+    if (isWorkspaceUri(HTMLAttributes.href)) {
       return ['a', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes), 0]
     }
     return this.parent?.({ HTMLAttributes, mark }) ?? ['a', HTMLAttributes, 0]

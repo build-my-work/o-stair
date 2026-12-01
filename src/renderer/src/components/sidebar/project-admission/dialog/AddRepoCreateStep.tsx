@@ -1,3 +1,4 @@
+import { notionProjectFolderName } from '../../../../../../shared/project/stair-notion'
 import React, { useMemo, useState, type ReactNode } from 'react'
 import { ChevronDown, GitBranch, Loader2 } from 'lucide-react'
 import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
@@ -62,11 +63,12 @@ export function CreateStep({
   const [advancedOpen, setAdvancedOpen] = useState(manualParentEntry)
 
   // Unknown probe results must not block creation; require a confirmed Git miss.
+  const notionFolder = notionProjectFolderName(createName)
   const canSubmit =
     createName.trim().length > 0 &&
     createParent.trim().length > 0 &&
-    gitAvailability !== 'checking' &&
-    gitAvailability !== 'unavailable' &&
+    (notionFolder !== null ||
+      (gitAvailability !== 'checking' && gitAvailability !== 'unavailable')) &&
     !parentDefaultPending &&
     !isCreating &&
     !submitDisabled
@@ -100,12 +102,14 @@ export function CreateStep({
     ]
   )
   const targetPathPreview = useMemo(() => {
-    const name = createName.trim() || CREATE_PROJECT_NAME_PLACEHOLDER
+    const name = notionFolder || createName.trim() || CREATE_PROJECT_NAME_PLACEHOLDER
     return createParent.trim() ? joinCreateProjectPath(createParent, name) : ''
-  }, [createName, createParent])
-  const kindLabel = t('auto.components.sidebar.AddRepoCreateStep.11fd2a7db8', 'Git repository')
-  const showGitFallback = gitAvailability === 'unavailable'
-  const showGitChecking = gitAvailability === 'checking'
+  }, [createName, createParent, notionFolder])
+  const kindLabel = notionFolder
+    ? t('stair.notion.projectFolder', 'Notion project folder')
+    : t('auto.components.sidebar.AddRepoCreateStep.11fd2a7db8', 'Git repository')
+  const showGitFallback = !notionFolder && gitAvailability === 'unavailable'
+  const showGitChecking = !notionFolder && gitAvailability === 'checking'
   const showRuntimeMissingParent =
     runtimeEnvironmentId && !createParent.trim() && runtimeParentStatus !== 'checking'
 
@@ -128,8 +132,8 @@ export function CreateStep({
         </DialogTitle>
         <DialogDescription>
           {t(
-            'auto.components.sidebar.AddRepoCreateStep.b100311784',
-            'Name it and Orca will create a real project with sensible defaults.'
+            'stair.notion.createProjectDescription',
+            'Enter a project name, or paste a Notion page URL to open it in a new project folder.'
           )}
         </DialogDescription>
       </DialogHeader>

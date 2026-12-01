@@ -7592,7 +7592,6 @@
           "a8149a3a5a": "Name",
           "11fd2a7db8": "Git repository",
           "c7b9f94456": "Create a new project",
-          "b100311784": "Name it and Orca will create a real project with sensible defaults.",
           "685b5eefe1": "{{kind}} in {{parent}}",
           "2a762f3b19": "Checking Git on this host...",
           "fe1e616c5b": "Git is required to create a project.",
@@ -31898,6 +31897,101 @@
       "submenuNote": "Not officially supported. Enabled at your discretion.",
       "turnOff": "Turn off usage",
       "turnOnAction": "Turn on…"
+    }
+  },
+  "stair": {
+    "chat": {
+      "ask": "Ask in side chat",
+      "other": "Another chat…",
+      "side": {
+        "failed": "Could not open side chat."
+      }
+    },
+    "epub": {
+      "contents": "Contents",
+      "larger": "Increase reading size",
+      "loading": "Opening EPUB…",
+      "next": "Next",
+      "openFailed": "Could not open EPUB.",
+      "pageFailed": "Could not open this chapter.",
+      "previous": "Previous",
+      "smaller": "Decrease reading size",
+      "smallerSymbol": "A−",
+      "largerSymbol": "A+"
+    },
+    "mindmap": {
+      "conflict": "The mind map changed on disk. Your edits are still open.",
+      "copied": "Mind map link copied.",
+      "copyFailed": "Could not copy the mind map link.",
+      "copyLink": "Copy mind map link",
+      "create": "Create mind map",
+      "exists": "A mind map already exists at this path.",
+      "invalid": "This file is not a valid Drawnix board.",
+      "invalidLink": "Invalid mind map link.",
+      "new": "New Mind Map",
+      "noRemote": "A portable link requires a registered repository with a Git remote.",
+      "processing": "Card images are still processing.",
+      "repoRequired": "The mind map link needs one matching repository on this host.",
+      "tooLarge": "The mind map exceeds the 8 MiB limit."
+    },
+    "note": {
+      "add": "Add note",
+      "choose": "Choose note…",
+      "failed": "Could not save the selection.",
+      "path": "Project Markdown file",
+      "save": "Save selection",
+      "saved": "Selection saved to note"
+    },
+    "notion": {
+      "apply": "Save page",
+      "bindFailed": "Could not save the Notion project page.",
+      "bindHint": "Save workspace excerpts to pages under this Notion page using the selected Codex account.",
+      "check": "Check access",
+      "choose": "Choose page",
+      "connected": "Notion is connected.",
+      "copy": "Copy excerpt",
+      "create": "Create a child page",
+      "createProjectDescription": "Enter a project name, or paste a Notion page URL to open it in a new project folder.",
+      "createdUnbound": "The folder was created. Save the Notion URL in its project settings to finish linking.",
+      "default": "Use as the project’s default note",
+      "defaultFailed": "The default note could not be changed.",
+      "excerpt": "Excerpt",
+      "finish": "Complete sign-in in the browser, then check access.",
+      "folder": "Notion page path",
+      "folderInUse": "This project folder already exists. Choose another location or bind the page in project settings.",
+      "invalid": "Enter a full Notion page URL.",
+      "loading": "Loading Notion pages…",
+      "note": "Notion note",
+      "open": "Open note",
+      "openProject": "Open project Notion page",
+      "pageTitle": "Page title",
+      "projectFolder": "Notion project folder",
+      "projectPage": "Notion project page",
+      "readable": "Page access confirmed",
+      "reload": "Reload",
+      "root": "Project root",
+      "save": "Save excerpt",
+      "saved": "Saved to",
+      "saving": "Saving excerpt…",
+      "signIn": "Sign in",
+      "updated": "Project page updated."
+    },
+    "reader": {
+      "export": "Export Markdown",
+      "highlight": "Highlight",
+      "highlights": "Highlights",
+      "limit": "Remove a highlight before adding another.",
+      "page": "Page {{page}}",
+      "progressFailed": "Could not save reading progress.",
+      "rangeMissing": "Could not locate the selected passage.",
+      "readFailed": "Could not load highlights.",
+      "remove": "Remove",
+      "saveFailed": "Could not save highlight.",
+      "sourceChanged": "The source file has changed. Your quotation is still available."
+    },
+    "source": {
+      "chat": "Chat message",
+      "unavailable": "Could not open the original selection."
     }
   }
 }

@@ -6595,7 +6595,6 @@
           "45b7c26034": "创建项目",
           "85085d74d2": "创建中…",
           "c7b9f94456": "创建新项目",
-          "b100311784": "为它命名，Orca 会使用合理的默认设置创建一个真实项目",
           "685b5eefe1": "{{parent}} 中的 {{kind}}",
           "2a762f3b19": "正在检查此主机上的 Git...",
           "fe1e616c5b": "创建项目需要 Git",
@@ -31209,6 +31208,101 @@
       "submenuNote": "官方不支持。已由您自行开启。",
       "turnOff": "关闭用量",
       "turnOnAction": "开启…"
+    }
+  },
+  "stair": {
+    "chat": {
+      "ask": "在侧聊中提问",
+      "other": "其他聊天…",
+      "side": {
+        "failed": "无法打开侧聊。"
+      }
+    },
+    "epub": {
+      "contents": "目录",
+      "larger": "增大阅读字号",
+      "loading": "正在打开 EPUB…",
+      "next": "下一页",
+      "openFailed": "无法打开 EPUB。",
+      "pageFailed": "无法打开此章节。",
+      "previous": "上一页",
+      "smaller": "减小阅读字号",
+      "smallerSymbol": "A−",
+      "largerSymbol": "A+"
+    },
+    "mindmap": {
+      "conflict": "磁盘上的思维导图已更改，你的编辑内容仍保留在窗口中。",
+      "copied": "已复制思维导图链接。",
+      "copyFailed": "无法复制思维导图链接。",
+      "copyLink": "复制思维导图链接",
+      "create": "创建思维导图",
+      "exists": "此路径已有思维导图。",
+      "invalid": "此文件不是有效的 Drawnix 画板。",
+      "invalidLink": "思维导图链接无效。",
+      "new": "新建思维导图",
+      "noRemote": "要使用可分享的链接，请添加已配置 Git 远程地址的仓库。",
+      "processing": "卡片图片仍在处理中。",
+      "repoRequired": "此主机上必须有且仅有一个仓库与思维导图链接匹配。",
+      "tooLarge": "思维导图超过 8 MiB 限制。"
+    },
+    "note": {
+      "add": "添加笔记",
+      "choose": "选择笔记…",
+      "failed": "无法保存选区。",
+      "path": "项目内的 Markdown 文件",
+      "save": "保存选区",
+      "saved": "选区已存入笔记"
+    },
+    "notion": {
+      "apply": "保存页面",
+      "bindFailed": "无法保存项目的 Notion 页面。",
+      "bindHint": "使用所选 Codex 账户，将工作区摘录保存到这个 Notion 页面及其子页面。",
+      "check": "检查访问权限",
+      "choose": "选择页面",
+      "connected": "已连接 Notion。",
+      "copy": "复制摘录",
+      "create": "创建子页面",
+      "createProjectDescription": "输入项目名称，或粘贴 Notion 页面网址以在新项目文件夹中打开。",
+      "createdUnbound": "文件夹已创建。在项目设置中保存 Notion 网址即可完成关联。",
+      "default": "设为项目默认笔记",
+      "defaultFailed": "无法更改默认笔记。",
+      "excerpt": "摘录",
+      "finish": "请在浏览器中完成登录，然后检查访问权限。",
+      "folder": "Notion 页面路径",
+      "folderInUse": "项目文件夹已存在。请选择其他位置，或在项目设置中关联此页面。",
+      "invalid": "请输入完整的 Notion 页面网址。",
+      "loading": "正在加载 Notion 页面…",
+      "note": "Notion 笔记",
+      "open": "打开笔记",
+      "openProject": "打开项目的 Notion 页面",
+      "pageTitle": "页面标题",
+      "projectFolder": "Notion 项目文件夹",
+      "projectPage": "项目的 Notion 页面",
+      "readable": "已确认页面访问权限",
+      "reload": "重新加载",
+      "root": "项目根目录",
+      "save": "保存摘录",
+      "saved": "已保存到",
+      "saving": "正在保存摘录…",
+      "signIn": "登录",
+      "updated": "项目页面已更新。"
+    },
+    "reader": {
+      "export": "导出 Markdown",
+      "highlight": "高亮",
+      "highlights": "高亮列表",
+      "limit": "请先删除一条高亮，再添加新的高亮。",
+      "page": "第 {{page}} 页",
+      "progressFailed": "无法保存阅读进度。",
+      "rangeMissing": "无法定位所选段落。",
+      "readFailed": "无法加载高亮。",
+      "remove": "移除",
+      "saveFailed": "无法保存高亮。",
+      "sourceChanged": "源文件已更改，你仍可查看摘录。"
+    },
+    "source": {
+      "chat": "聊天消息",
+      "unavailable": "无法打开原始选区。"
     }
   }
 }

@@ -7340,7 +7340,6 @@
           "a8149a3a5a": "名稱",
           "11fd2a7db8": "Git 存放庫",
           "c7b9f94456": "建立新專案",
-          "b100311784": "為它命名，Orca 會使用合理的預設設定建立一個真實專案。",
           "685b5eefe1": "{{parent}} 中的 {{kind}}",
           "2a762f3b19": "正在檢查此主機上的 Git...",
           "fe1e616c5b": "建立專案需要 Git。",
@@ -30747,6 +30746,101 @@
       "submenuNote": "官方不支援。已由您自行開啟。",
       "turnOff": "關閉用量",
       "turnOnAction": "開啟…"
+    }
+  },
+  "stair": {
+    "chat": {
+      "ask": "在側邊聊天中提問",
+      "other": "其他聊天…",
+      "side": {
+        "failed": "無法開啟側邊聊天。"
+      }
+    },
+    "epub": {
+      "contents": "目錄",
+      "larger": "放大閱讀字級",
+      "loading": "正在開啟 EPUB…",
+      "next": "下一頁",
+      "openFailed": "無法開啟 EPUB。",
+      "pageFailed": "無法開啟此章節。",
+      "previous": "上一頁",
+      "smaller": "縮小閱讀字級",
+      "smallerSymbol": "A−",
+      "largerSymbol": "A+"
+    },
+    "mindmap": {
+      "conflict": "磁碟上的心智圖已變更，你的編輯內容仍保留在視窗中。",
+      "copied": "已複製心智圖連結。",
+      "copyFailed": "無法複製心智圖連結。",
+      "copyLink": "複製心智圖連結",
+      "create": "建立心智圖",
+      "exists": "此路徑已有心智圖。",
+      "invalid": "此檔案不是有效的 Drawnix 畫板。",
+      "invalidLink": "心智圖連結無效。",
+      "new": "新增心智圖",
+      "noRemote": "若要使用可分享的連結，請加入已設定 Git 遠端位址的儲存庫。",
+      "processing": "仍在處理卡片圖片。",
+      "repoRequired": "此主機上必須只有一個儲存庫符合心智圖連結。",
+      "tooLarge": "心智圖超過 8 MiB 限制。"
+    },
+    "note": {
+      "add": "加入筆記",
+      "choose": "選擇筆記…",
+      "failed": "無法儲存所選內容。",
+      "path": "專案中的 Markdown 檔案",
+      "save": "儲存所選內容",
+      "saved": "所選內容已存入筆記"
+    },
+    "notion": {
+      "apply": "儲存頁面",
+      "bindFailed": "無法儲存專案的 Notion 頁面。",
+      "bindHint": "使用選定的 Codex 帳號，將工作區摘錄儲存到這個 Notion 頁面及其子頁面。",
+      "check": "檢查存取權",
+      "choose": "選擇頁面",
+      "connected": "已連線至 Notion。",
+      "copy": "複製摘錄",
+      "create": "建立子頁面",
+      "createProjectDescription": "輸入專案名稱，或貼上 Notion 頁面網址，在新專案資料夾中開啟。",
+      "createdUnbound": "資料夾已建立。在專案設定中儲存 Notion 網址即可完成連結。",
+      "default": "設為專案預設筆記",
+      "defaultFailed": "無法變更預設筆記。",
+      "excerpt": "摘錄",
+      "finish": "請先在瀏覽器中完成登入，再檢查存取權。",
+      "folder": "Notion 頁面路徑",
+      "folderInUse": "專案資料夾已存在。請選擇其他位置，或在專案設定中連結此頁面。",
+      "invalid": "請輸入完整的 Notion 頁面網址。",
+      "loading": "正在載入 Notion 頁面…",
+      "note": "Notion 筆記",
+      "open": "開啟筆記",
+      "openProject": "開啟專案的 Notion 頁面",
+      "pageTitle": "頁面標題",
+      "projectFolder": "Notion 專案資料夾",
+      "projectPage": "專案的 Notion 頁面",
+      "readable": "已確認頁面存取權",
+      "reload": "重新載入",
+      "root": "專案根目錄",
+      "save": "儲存摘錄",
+      "saved": "已儲存至",
+      "saving": "正在儲存摘錄…",
+      "signIn": "登入",
+      "updated": "專案頁面已更新。"
+    },
+    "reader": {
+      "export": "匯出 Markdown",
+      "highlight": "標記重點",
+      "highlights": "重點標記",
+      "limit": "請先移除一則重點標記，再新增標記。",
+      "page": "第 {{page}} 頁",
+      "progressFailed": "無法儲存閱讀進度。",
+      "rangeMissing": "找不到所選段落。",
+      "readFailed": "無法載入重點標記。",
+      "remove": "移除",
+      "saveFailed": "無法儲存重點標記。",
+      "sourceChanged": "來源檔案已變更，你仍可查看摘錄。"
+    },
+    "source": {
+      "chat": "聊天訊息",
+      "unavailable": "無法開啟原始選取範圍。"
     }
   }
 }

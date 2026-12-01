@@ -1,3 +1,4 @@
+import { stairDocumentLinkKind } from '../../../../../../shared/stair/stair-document-link'
 import { afterPendingEntityTabs } from '@/runtime/workspace-layout/intents/layout-owner-pending-tabs'
 import { toast } from 'sonner'
 import { getConnectionIdForFile } from '@/lib/workspace/ownership/connection-context'
@@ -56,7 +57,11 @@ export function isMarkdownPreviewExternalHttpHref(
     return false
   }
   const target = resolveMarkdownPreviewHref(href, filePath)
-  return target?.protocol === 'http:' || target?.protocol === 'https:'
+  return (
+    Boolean(stairDocumentLinkKind(href)) ||
+    target?.protocol === 'http:' ||
+    target?.protocol === 'https:'
+  )
 }
 
 export function handleMarkdownPreviewLinkAuxClick({
@@ -74,7 +79,10 @@ export function handleMarkdownPreviewLinkAuxClick({
     return
   }
   const target = resolveMarkdownPreviewHref(href, filePath)
-  if (!target || (target.protocol !== 'http:' && target.protocol !== 'https:')) {
+  if (
+    !target ||
+    (!stairDocumentLinkKind(href) && target.protocol !== 'http:' && target.protocol !== 'https:')
+  ) {
     return
   }
   event.preventDefault()
@@ -116,6 +124,15 @@ export async function handleMarkdownPreviewLinkClick({
     setMarkdownViewMode,
     scrollToAnchor
   } = context
+
+  if (stairDocumentLinkKind(href)) {
+    openMarkdownExternalUrl(href, {
+      state: useAppStore.getState(),
+      worktreeId: sourceRoutingWorktreeId,
+      sourceOwner
+    })
+    return
+  }
 
   if (href.startsWith('#')) {
     void scrollToAnchor(href.slice(1))

@@ -46,7 +46,7 @@ export function macAppBundleOf(executable: string): string | null {
 
 /** Electron's default macOS userData base, shared by every profile of one user. */
 export function macCoordinationRoot(homeDir: string): string {
-  return join(homeDir, 'Library', 'Application Support', 'orca')
+  return join(homeDir, 'Library', 'Application Support', 'o-stair')
 }
 
 export function bundleCoordinationDir(realBundlePath: string, macUserDataRoot: string): string {

@@ -1,4 +1,5 @@
 import React, { useCallback, useRef } from 'react'
+import { useTranslate } from '@/i18n/use-translate'
 import { File } from 'lucide-react'
 import { FolderIcon } from '@/components/icons/FileTypeIcon'
 import {
@@ -9,7 +10,7 @@ import type { TreeNode } from '../tree/file-explorer-types'
 
 export type InlineInput = {
   parentPath: string
-  type: 'file' | 'folder' | 'rename'
+  type: 'file' | 'folder' | 'mindmap' | 'rename'
   depth: number
   existingName?: string
   existingPath?: string
@@ -27,6 +28,7 @@ export function InlineInputRow({
   onSubmit: (value: string) => void
   onCancel: () => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const inputRef = useRef<HTMLInputElement>(null)
   const blurTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const submitted = useRef(false)
@@ -148,6 +150,9 @@ export function InlineInputRow({
         ref={setInputRef}
         className="flex-1 min-w-0 bg-transparent text-xs text-foreground outline-none border border-ring rounded-sm px-1"
         defaultValue={inlineInput.type === 'rename' ? inlineInput.existingName : ''}
+        aria-label={
+          inlineInput.type === 'mindmap' ? t('stair.mindmap.new', 'New Mind Map') : undefined
+        }
         onKeyDown={(e) => {
           // Leave composing keys, including the IME's Enter and Escape, to the input method.
           if (imeEnter.ownsKeyDown(e) || imeEnter.isComposing() || isImeCompositionKeyDown(e)) {

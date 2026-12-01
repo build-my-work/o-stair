@@ -1,3 +1,4 @@
+import { runMindmapCommand } from './mindmap'
 import { getFileOpenPosition } from './file-open-position'
 import type { GitStatusEntry, GitStatusResult } from '../../shared/git/status/git-status-types'
 import type { RuntimeFileOpenResult } from '../../shared/file-access/runtime-editor-file-open'
@@ -159,6 +160,12 @@ function formatFileDiff(result: RuntimeFileOpenResult): string {
 }
 
 export const FILE_HANDLERS: Record<string, CommandHandler> = {
+  'file mindmap-read': async (ctx) =>
+    runMindmapCommand(ctx, await getFileWorktreeSelector(ctx), 'read'),
+  'file mindmap-create': async (ctx) =>
+    runMindmapCommand(ctx, await getFileWorktreeSelector(ctx), 'create'),
+  'file mindmap-update': async (ctx) =>
+    runMindmapCommand(ctx, await getFileWorktreeSelector(ctx), 'update'),
   'file open': async (ctx) => {
     const path = getRequiredStringFlag(ctx.flags, 'path')
     const position = getFileOpenPosition(ctx.flags)

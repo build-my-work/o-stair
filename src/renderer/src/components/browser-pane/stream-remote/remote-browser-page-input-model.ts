@@ -1,4 +1,8 @@
 import { z } from 'zod'
+import {
+  readWebSelectionAnchor,
+  webSelectionAnchorScript
+} from '../../../../../shared/stair/web-selection-anchor'
 import type { BrowserScreencastFrameMetadata } from '../../../../../shared/browser/screencast/browser-screencast-protocol'
 import type { BrowserTabInfo } from '../../../../../shared/browser/runtime/runtime-browser-contracts'
 import type { BrowserPageContextMenuState } from '../describe-page/browser-page-types'
@@ -88,7 +92,7 @@ export function getRemoteBrowserHistoryMethod(
   return button === 3 ? 'browser.back' : button === 4 ? 'browser.forward' : null
 }
 
-const MAX_CONTEXT_MENU_IMAGE_URL_LENGTH = 256 * 1024
+const MAX_CONTEXT_MENU_STRING_LENGTH = 256 * 1024
 
 /** What the page under a right-click offers, read in the streamed page since no ContextMenuParams cross the runtime RPC. */
 export function buildRemoteContextMenuExpression(x: number, y: number): string {
@@ -110,10 +114,11 @@ export function buildRemoteContextMenuExpression(x: number, y: number): string {
     if (editableTarget && document.activeElement !== editableTarget && !editableTarget.contains(document.activeElement)) {
       editableTarget.focus({ preventScroll: true });
     }
+    const containsPoint = (range) => Array.from(range.getClientRects()).some((rect) =>
+      ${JSON.stringify(x)} >= rect.left && ${JSON.stringify(x)} <= rect.right && ${JSON.stringify(y)} >= rect.top && ${JSON.stringify(y)} <= rect.bottom);
     // ...and a click outside the editor's selection moves the caret to the pointer.
     if (!field && editableTarget && selection && typeof document.caretRangeFromPoint === 'function') {
-      const inSelection = !selection.isCollapsed && selection.rangeCount && Array.from(selection.getRangeAt(0).getClientRects()).some((rect) =>
-        ${JSON.stringify(x)} >= rect.left && ${JSON.stringify(x)} <= rect.right && ${JSON.stringify(y)} >= rect.top && ${JSON.stringify(y)} <= rect.bottom);
+      const inSelection = !selection.isCollapsed && selection.rangeCount && containsPoint(selection.getRangeAt(0));
       const caret = inSelection ? null : document.caretRangeFromPoint(${JSON.stringify(x)}, ${JSON.stringify(y)});
       if (caret && editableTarget.contains(caret.startContainer)) {
         selection.removeAllRanges();
@@ -126,12 +131,25 @@ export function buildRemoteContextMenuExpression(x: number, y: number): string {
       : (selection ? String(selection) : '');
     const commandEnabled = (command) => { try { return document.queryCommandEnabled(command); } catch { return true; } };
     const hidden = field && field.type === 'password';
+    let selectionAnchor;
+    if (!editableTarget && target && target.localName !== 'iframe' &&
+        /^https?:$/.test(location.protocol) && selectionText && selectionText.length <= 8000 &&
+        selection && !selection.isCollapsed && selection.rangeCount === 1) {
+      try {
+        const url = new URL(location.href);
+        const range = selection.getRangeAt(0);
+        if (!url.username && !url.password && containsPoint(range)) {
+          selectionAnchor = (${webSelectionAnchorScript})(range);
+        }
+      } catch { /* The original selection can be quoted without context. */ }
+    }
     return JSON.stringify({
       linkUrl: anchor && anchor.href ? anchor.href : null,
       pageUrl: location.href || 'about:blank',
-      selectionText: hidden ? '' : selectionText,
+      selectionText: !hidden && selectionText.length <= ${MAX_CONTEXT_MENU_STRING_LENGTH} ? selectionText : '',
+      selectionAnchor,
       // Why capped: a large inline data: image would push the reply past the runtime's size limit.
-      imageUrl: image && (image.currentSrc || image.src || '').length <= ${MAX_CONTEXT_MENU_IMAGE_URL_LENGTH} ? image.currentSrc || image.src || null : null,
+      imageUrl: image && (image.currentSrc || image.src || '').length <= ${MAX_CONTEXT_MENU_STRING_LENGTH} ? image.currentSrc || image.src || null : null,
       editable: editableTarget ? {
         canUndo: writable && commandEnabled('undo'),
         canRedo: writable && commandEnabled('redo'),
@@ -160,7 +178,8 @@ export function readRemoteBrowserEvalJson(result: unknown): unknown {
 const RemoteContextMenuResult = z.object({
   linkUrl: z.string().nullable().catch(null),
   pageUrl: z.string().catch(''),
-  selectionText: z.string().catch(''),
+  selectionText: z.string().max(MAX_CONTEXT_MENU_STRING_LENGTH).catch(''),
+  selectionAnchor: z.unknown().transform(readWebSelectionAnchor).optional(),
   imageUrl: z.string().nullable().catch(null),
   editable: z
     .object({
@@ -179,17 +198,18 @@ export function readRemoteContextMenuResult(
   result: unknown
 ): Pick<
   BrowserPageContextMenuState,
-  'linkUrl' | 'pageUrl' | 'selectionText' | 'editable' | 'image'
+  'linkUrl' | 'pageUrl' | 'selectionText' | 'selectionAnchor' | 'editable' | 'image'
 > | null {
   const parsed = RemoteContextMenuResult.safeParse(readRemoteBrowserEvalJson(result))
   if (!parsed.success) {
     return null
   }
-  const { linkUrl, pageUrl, selectionText, imageUrl, editable } = parsed.data
+  const { linkUrl, pageUrl, selectionText, selectionAnchor, imageUrl, editable } = parsed.data
   return {
     linkUrl: linkUrl || null,
     pageUrl: pageUrl || 'about:blank',
     selectionText,
+    ...(selectionAnchor && selectionText && !editable ? { selectionAnchor } : {}),
     // Copy Image needs the page's pixels on this machine, so streamed menus leave it out.
     image: imageUrl ? { url: imageUrl, canCopy: false } : null,
     editable: editable ? { ...editable, spelling: { suggestions: [], misspelledWord: '' } } : null

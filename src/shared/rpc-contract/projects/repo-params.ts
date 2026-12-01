@@ -1,3 +1,4 @@
+import { notionProjectBinding } from '../../project/stair-notion'
 import { WorkspaceHookSettingsSchema } from '../../workspace-setup/hooks/workspace-hook-settings-schema'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -20,6 +21,7 @@ import { RepoSelector, RepoShow } from '../github/github-repo-target-params'
 export const RepoPath = lazyZodSchema(() =>
   z.object({
     path: requiredString('Missing repo path'),
+    notionPageUrl: notionProjectBinding.shape.url.optional(),
     kind: z.enum(['git', 'folder']).optional(),
     displayName: OptionalString
   })
@@ -29,6 +31,7 @@ export const RepoCreate = lazyZodSchema(() =>
   z.object({
     parentPath: requiredString('Missing parent path'),
     name: requiredString('Missing repo name'),
+    notionPageUrl: notionProjectBinding.shape.url.optional(),
     kind: z.enum(['git', 'folder']).optional()
   })
 )

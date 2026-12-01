@@ -14,6 +14,7 @@ export const MarkdownPreview = lazy(() => import('./markdown-preview/surface/Mar
 export const ImageViewer = lazy(() => import('./document-images/ImageViewer'))
 export const MediaViewer = lazy(() => import('./document-media/MediaViewer'))
 export const ImageDiffViewer = lazy(() => import('./diff/large-files/ImageDiffViewer'))
+export const DrawnixViewer = lazy(() => import('./drawnix/DrawnixViewer'))
 export const MermaidViewer = lazy(() => import('./diagrams/MermaidViewer'))
 export const CsvViewer = lazy(() => import('./csv/CsvViewer'))
 export const CsvPagedViewer = lazy(() => import('./csv/preview/CsvPagedViewer'))

@@ -37,13 +37,18 @@ function transcript(): { root: HTMLDivElement; outer: Map<number, HTMLElement> }
   return { root, outer }
 }
 
-function land(slots: NativeChatTranscriptSlot[], messageId: string, root: HTMLDivElement) {
+function land(
+  slots: NativeChatTranscriptSlot[],
+  messageId: string,
+  root: HTMLDivElement,
+  quotation?: string
+) {
   const scrollMessageToTop = vi.fn<(element: HTMLElement) => void>()
   const onActivate = vi.fn<(id: string) => void>()
   const release = vi.fn<(request: null) => void>()
   renderHook(() =>
     useNativeChatRailJumpLanding({
-      railJump: { messageId, requestId: 1 },
+      railJump: { messageId, requestId: 1, quotation },
       slots,
       scrollRef: { current: root },
       scrollMessageToTop,
@@ -84,5 +89,41 @@ describe('useNativeChatRailJumpLanding', () => {
     expect(scrollMessageToTop).not.toHaveBeenCalled()
     expect(onActivate).not.toHaveBeenCalled()
     expect(release).toHaveBeenCalledWith(null)
+  })
+  it('restores a long unique quotation across formatted text inside its own message', () => {
+    const { root, outer } = transcript()
+    const row = outer.get(0)!
+    row.innerHTML =
+      '<div data-native-chat-message-id="a"><p data-native-chat-quote-source>Intro <strong></strong> end.</p></div>'
+    const words = '一'.repeat(2100)
+    row.querySelector('strong')!.textContent = words
+    const quotation = `${words} end.`
+    document.getSelection()!.removeAllRanges()
+    land(slotsOf(['a']), 'a', root, quotation)
+    expect(document.getSelection()!.toString()).toBe(quotation)
+  })
+
+  it.each([
+    ['repeated phrase', 'again again', 'again'],
+    ['overlapping occurrences', 'ababa', 'aba'],
+    ['sensitive control', 'public<span data-native-chat-secret>private</span>', 'private'],
+    ['selection across a control', 'ab<span data-native-chat-secret>c</span>d', 'abcd'],
+    [
+      'another nested message',
+      '<div data-native-chat-message-id="other">mismatch</div>',
+      'mismatch'
+    ]
+  ])('keeps the row landing without selecting a %s', (_label, html, quotation) => {
+    const { root, outer } = transcript()
+    const row = outer.get(0)!
+    row.innerHTML =
+      '<div data-native-chat-message-id="a"><div data-native-chat-quote-source></div></div>'
+    const prose = row.querySelector<HTMLElement>('[data-native-chat-quote-source]')!
+    prose.innerHTML = html
+    const selection = document.getSelection()!
+    selection.removeAllRanges()
+    const { scrollMessageToTop } = land(slotsOf(['a']), 'a', root, quotation)
+    expect(scrollMessageToTop).toHaveBeenCalledOnce()
+    expect(selection.toString()).toBe('')
   })
 })

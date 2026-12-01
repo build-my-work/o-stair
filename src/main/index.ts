@@ -92,6 +92,8 @@ function publishDeepLink(link: DeepLink): void {
   }
   if (link.kind === 'skill-share') {
     window.webContents.send('ui:openSkillShare', link.shareId)
+  } else if (link.kind === 'stair-link') {
+    window.webContents.send('ui:stairLinkPending')
   } else {
     // Only a doorbell: the renderer pulls the link, so it is delivered exactly once.
     window.webContents.send('ui:botLinkPending')

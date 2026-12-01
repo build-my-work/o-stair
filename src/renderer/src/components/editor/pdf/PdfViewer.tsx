@@ -1,3 +1,6 @@
+import { createReaderClient, type StairReaderClient } from '@/components/stair/reading-highlights'
+import { pdfReadingRevision } from './pdf-orca-media-range-transport'
+import { toast } from 'sonner'
 import { type JSX, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Image as ImageIcon, RotateCcw, Search, ZoomIn, ZoomOut } from 'lucide-react'
 import * as pdfjsLib from 'pdfjs-dist'
@@ -8,6 +11,7 @@ import type {
 } from 'pdfjs-dist/web/pdf_viewer.mjs'
 import 'pdfjs-dist/web/pdf_viewer.css'
 import PdfFind from './PdfFind'
+import { PdfReaderActions, type PdfReadingDocument } from './PdfReaderActions'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useAppStore } from '@/store/index'
 import { usePdfViewerFindShortcut } from './use-pdf-viewer-find-shortcut'
@@ -86,6 +90,9 @@ function PdfDocumentViewer({
   } = usePdfFormEditing(editFileId, rootRef, loaderRef)
   const [pdfError, setPdfError] = useState<string | null>(null)
   const [findOpen, setFindOpen] = useState(false)
+  const [reading, setReading] = useState<PdfReadingDocument | null>(null)
+  const readerWorktree = focusPane?.file.worktreeId
+  const readerPath = focusPane?.file.relativePath
   const [scale, setScale] = useState(1)
   const keybindings = useAppStore((state) => state.keybindings)
   const findShortcutLabel = useShortcutLabel('editor.find')
@@ -123,13 +130,46 @@ function PdfDocumentViewer({
       : 'page-width'
     const loader = createPdfDocumentLoader({
       onError: setPdfError,
-      display: (doc) => {
+      display: (doc, source) => {
         const formDraft = attachFormEditing(doc)
+        const lifetime = new AbortController()
+        let client: StairReaderClient | null = null
+        const loadReader = async (worktreeId: string, relativePath: string) => {
+          const revision = await pdfReadingRevision(source, () => doc.getData(), lifetime.signal)
+          lifetime.signal.throwIfAborted()
+          const readingClient = createReaderClient(worktreeId, relativePath, revision)
+          setReading({
+            viewer: session.viewer,
+            eventBus: session.eventBus,
+            root: viewerDiv,
+            revision,
+            client: readingClient
+          })
+          const state = await readingClient.initial()
+          lifetime.signal.throwIfAborted()
+          client = readingClient
+          return state.progress?.kind === 'pdf' ? state.progress : null
+        }
+        const initialPosition =
+          readerWorktree && readerPath
+            ? loadReader(readerWorktree, readerPath).catch(() => {
+                if (!lifetime.signal.aborted) {
+                  toast.error(t('stair.reader.readFailed', 'Could not load highlights.'))
+                }
+                return null
+              })
+            : null
         const session = createPdfViewerSession({
           container,
           viewerDiv,
           doc,
           scrollCacheKey,
+          reader: initialPosition
+            ? {
+                initialPosition,
+                save: (position) => client?.saveProgress({ kind: 'pdf', ...position })
+              }
+            : null,
           formsEditable: formDraft !== null,
           getScalePreference: () => scalePreferenceRef.current,
           scaleBounds: SCALE_BOUNDS,
@@ -140,15 +180,15 @@ function PdfDocumentViewer({
         findControllerRef.current = session.findController
         pdfViewerRef.current = session.viewer
         return () => {
-          runSyncWithFinally(
-            () => session.dispose(),
-            () => {
-              eventBusRef.current = null
-              findControllerRef.current = null
-              pdfViewerRef.current = null
-              setFindOpen(false)
-            }
-          )
+          lifetime.abort()
+          runSyncWithFinally(session.dispose, () => {
+            client?.flush()
+            eventBusRef.current = null
+            findControllerRef.current = null
+            pdfViewerRef.current = null
+            setReading(null)
+            setFindOpen(false)
+          })
           return formDraft?.detach()
         }
       }
@@ -164,14 +204,27 @@ function PdfDocumentViewer({
     filePath,
     preferenceKey,
     recordScalePreference,
+    readerPath,
+    readerWorktree,
     resetFormEditing,
+    t,
     scrollCacheKey
   ])
 
   useEffect(() => {
     loadFormDocument(src ? { url: src, length: byteSize } : { base64: cleanedContent })
     // Identical bytes still require reload when ownership changes.
-  }, [byteSize, cleanedContent, filePath, loadFormDocument, preferenceKey, scrollCacheKey, src])
+  }, [
+    byteSize,
+    cleanedContent,
+    filePath,
+    loadFormDocument,
+    preferenceKey,
+    readerPath,
+    readerWorktree,
+    scrollCacheKey,
+    src
+  ])
 
   const closeFindBar = useCallback(() => {
     const eventBus = eventBusRef.current
@@ -223,6 +276,13 @@ function PdfDocumentViewer({
 
   return (
     <div ref={rootRef} className="flex h-full min-h-0 flex-col">
+      {reading?.client && focusPane && (
+        <PdfReaderActions
+          worktreeId={focusPane.file.worktreeId}
+          filePath={filePath}
+          reading={reading}
+        />
+      )}
       <div className="relative flex flex-1 flex-col overflow-hidden">
         <PdfFind isOpen={findOpen} onClose={closeFindBar} eventBusRef={eventBusRef} />
         {/* PDFViewer needs absolute positioning; isolate pdf.js DOM from Preflight with all:revert, then apply layout on the inner container. */}

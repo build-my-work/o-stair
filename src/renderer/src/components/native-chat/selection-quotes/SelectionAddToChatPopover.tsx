@@ -9,6 +9,7 @@ import { useTranslate } from '@/i18n/use-translate'
 const DOUBLE_CLICK_SETTLE_MS = 500
 
 type QuoteRequest = {
+  range: Range
   text: string
   anchor: { getBoundingClientRect: () => DOMRect; contextElement?: Element }
 }
@@ -21,6 +22,7 @@ export function SelectionAddToChatPopover({
   enabled,
   readQuotable,
   onSelectionSettled,
+  extraActions,
   onAdd
 }: {
   rootRef: RefObject<HTMLElement | null>
@@ -29,7 +31,8 @@ export function SelectionAddToChatPopover({
   /** Runs once per changed selection, before the offer is read. */
   onSelectionSettled?: (root: HTMLElement) => void
   /** `button` is where the offer was clicked, for a surface that opens a menu from it. */
-  onAdd: (text: string, button: DOMRect) => void
+  extraActions?: (selection: QuotableSelection, dismiss: () => void) => React.ReactNode
+  onAdd: (text: string, button: DOMRect, range: Range) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [request, setRequest] = useState<QuoteRequest | null>(null)
@@ -85,6 +88,7 @@ export function SelectionAddToChatPopover({
         const dy = (point?.y ?? end.top) - held.top
         show({
           text,
+          range: range.cloneRange(),
           anchor: {
             getBoundingClientRect: () => {
               const now = range.getBoundingClientRect()
@@ -153,12 +157,15 @@ export function SelectionAddToChatPopover({
               onClick={(event) => {
                 // Taken or not (the composer may have locked since), the offer is spent.
                 setRequest(null)
-                onAdd(request.text, event.currentTarget.getBoundingClientRect())
+                onAdd(request.text, event.currentTarget.getBoundingClientRect(), request.range)
               }}
             >
               <Quote />
               {t('components.native-chat.addSelectionToChat', 'Add to chat')}
             </Button>
+            {extraActions?.(request, () =>
+              setRequest((current) => (current === request ? null : current))
+            )}
           </div>
         </PopoverContent>
       ) : null}

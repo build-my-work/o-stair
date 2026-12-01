@@ -1,10 +1,11 @@
+import { desktopReleasesUrl } from './updater-release-repository'
 import { net } from 'electron'
 import { parse } from 'yaml'
 import { WINDOWS_ARM64_UPDATE_CHANNEL } from '../../../shared/updater/release-channel'
 import { readManifestDaemonProtocolVersion } from '../../../shared/updater/daemon-protocol-downgrade'
 import { isWindowsArm64 } from '../../windows-arm64'
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
+const RELEASES_DOWNLOAD_BASE = `${desktopReleasesUrl}/download`
 export const FETCH_TIMEOUT_MS = 5000
 
 export function getReleaseDownloadUrl(tag: string): string {

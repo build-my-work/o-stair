@@ -1,3 +1,4 @@
+import { desktopReleasesUrl, desktopReleaseTag } from './updater-release-repository'
 import { net } from 'electron'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import { FETCH_TIMEOUT_MS, getPlatformManifestStatus } from './updater-release-readiness'
@@ -13,7 +14,7 @@ import {
 import { listMainRepoReleaseBuildsUntil } from './updater-release-builds'
 import type { ReleaseBuild } from '../../../shared/updater/release-channel'
 
-const ATOM_FEED_URL = 'https://github.com/stablyai/orca/releases.atom'
+const ATOM_FEED_URL = `${desktopReleasesUrl}.atom`
 const MAX_MANIFEST_PROBE_CANDIDATES = 6
 // Releases past the feed don't change and newer ones come from Atom, so a list that settled the delay stays accurate.
 const OLDER_RELEASES_TTL_MS = 6 * 60 * 60 * 1000
@@ -25,7 +26,7 @@ let olderReleasesCache: {
 
 // Atom includes stable and prerelease tags without channel filtering.
 const ENTRY_RE = /<entry>([\s\S]*?)<\/entry>/g
-const TAG_HREF_RE = /href="https:\/\/github\.com\/stablyai\/orca\/releases\/tag\/([^"]+)"/
+const TAG_HREF_RE = /href="([^"]+)"/g
 const ENTRY_UPDATED_RE = /<updated>([^<]+)<\/updated>/
 
 export function normalizeTagToVersion(tag: string): string {
@@ -56,7 +57,9 @@ async function fetchReleaseFeedTags(): Promise<ReleaseFeedTag[] | null> {
     const tags: ReleaseFeedTag[] = []
 
     for (const entry of body.matchAll(ENTRY_RE)) {
-      const tag = entry[1].match(TAG_HREF_RE)?.[1]
+      const tag = Array.from(entry[1].matchAll(TAG_HREF_RE), (match) =>
+        desktopReleaseTag(match[1])
+      ).find(Boolean)
       if (!tag) {
         continue
       }

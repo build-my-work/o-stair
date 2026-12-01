@@ -1,5 +1,6 @@
 // What the host adds ahead of a person's words in a turn, beside the conversation's own ride-along.
 
+import type { AgentSessionExecutionLocation } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentJournalTurnOpenerRows } from '../../../shared/agent-session/journal/agent-session-journal-turn-opener'
 import type {
   AgentJournalMessageItem,
@@ -27,6 +28,8 @@ export type StructuredAgentSessionTurnContextPlan = {
 type HeldInstructions = string | null | undefined
 
 export type StructuredAgentSessionTurnContext = {
+  /** Current bound page on the workspace's owning host, read when a person's words are delivered. */
+  projectNotionPage?: (location: AgentSessionExecutionLocation) => string | null
   /** Read at handover of a person's message; null adds nothing. */
   plan: (
     sessionId: string,

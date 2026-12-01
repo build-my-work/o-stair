@@ -118,13 +118,16 @@ export type DomTextSearchScope = {
   joinedTextSelector?: string
   /** Move previous ranges rather than allocating: live Ranges slow DOM writes until collection, which per-frame search outpaces. */
   reuse?: Range[]
+  /** Select a saved quotation only when its case-sensitive text occurs once within a joined group. */
+  uniqueQuotation?: boolean
 }
 
 function appendTextSearchRanges(
   nodes: Text[],
   query: string,
   ranges: Range[],
-  reuse: Range[] | undefined
+  reuse: Range[] | undefined,
+  uniqueQuotation?: boolean
 ): void {
   const text = nodes.map((node) => node.data).join('')
   if (!text.trim()) {
@@ -132,7 +135,17 @@ function appendTextSearchRanges(
   }
   let nodeIndex = 0
   let offset = 0
-  for (const { start, end } of findTextMatchRanges(text, query)) {
+  let matches
+  if (uniqueQuotation) {
+    const start = text.indexOf(query)
+    if (start === -1 || text.lastIndexOf(query) !== start) {
+      return
+    }
+    matches = [{ start, end: start + query.length }]
+  } else {
+    matches = findTextMatchRanges(text, query)
+  }
+  for (const { start, end } of matches) {
     while (nodeIndex < nodes.length - 1 && offset + nodes[nodeIndex].length <= start) {
       offset += nodes[nodeIndex++].length
     }
@@ -152,7 +165,7 @@ export function findDomTextSearchRanges(
   scope: DomTextSearchScope = {}
 ): Range[] {
   const ranges: Range[] = []
-  if (!query || isTextSearchQueryTooLarge(query)) {
+  if (!query || (!scope.uniqueQuotation && isTextSearchQueryTooLarge(query))) {
     return ranges
   }
   const { rejectElement, joinedTextSelector, reuse } = scope
@@ -192,7 +205,7 @@ export function findDomTextSearchRanges(
       nodes.push(next)
       next = walker.nextNode()
     }
-    appendTextSearchRanges(nodes, query, ranges, reuse)
+    appendTextSearchRanges(nodes, query, ranges, reuse, scope.uniqueQuotation)
     currentNode = next
   }
   return ranges

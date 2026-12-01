@@ -150,7 +150,9 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   // An owned prompt keeps its card; otherwise a missing program leaves the composer disabled.
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
   const install = useNativeChatInstallSlot(props, agentLabel, installLayout)
+  const forks = useNativeChatPaneFork(props, controller, ownerWorktreeId)
   const surface = useNativeChatSurface({
+    sideChat: forks.sideChat,
     tabId: props.tabId,
     sessionId: props.sessionId,
     isVisible: props.isVisible,
@@ -164,7 +166,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     conversationShown: viewState.kind === 'ready',
     ...paneCommands
   })
-  const forks = useNativeChatPaneFork(props, controller, ownerWorktreeId)
   const transport = useNativeChatStructuredComposerTransport({
     props,
     controller,

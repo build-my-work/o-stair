@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import {
+  botLinkTargetsPane,
   useBotLinkItemTarget,
   consumeBotLinkItem
 } from '@/lib/agent-session/open/bot-link-item-target'
@@ -25,17 +26,20 @@ import {
 } from '../../conversation/slots/native-chat-transcript-slot-selection'
 import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
 import { nativeChatRailJumpStep, useNativeChatHistoryJump } from './use-native-chat-history-jump'
-import { useNativeChatRailJumpLanding } from './use-native-chat-rail-jump-landing'
+import {
+  useNativeChatRailJumpLanding,
+  type NativeChatRailJump
+} from './use-native-chat-rail-jump-landing'
 import { useNativeChatReadingPosition } from './use-native-chat-reading-position'
 import type { NativeChatAlignEdge } from '../virtualization/use-native-chat-viewport-align'
 
 type NavigationRequest =
   | { kind: 'diff'; target: NativeChatDiffReveal }
-  | { kind: 'rail'; messageId: string; requestId: number; fromLink?: true; offset?: number }
+  | ({ kind: 'rail' } & NativeChatRailJump)
 
 export type NativeChatNavigationRequest = {
   revealedDiff: NativeChatDiffReveal | null
-  railJump: { messageId: string; requestId: number; fromLink?: true; offset?: number } | null
+  railJump: NativeChatRailJump | null
   /** The one slot the window keeps mounted until the request lands. */
   revealIndex: number
   issue: (request: NavigationRequest | null) => void
@@ -173,6 +177,7 @@ export function useNativeChatNavigation({
           messageId: target.id,
           requestId: nextRequestId(),
           fromLink: true,
+          quotation: target.quotation,
           offset: target.offset
         })
         return 'landed'
@@ -253,15 +258,20 @@ export function useNativeChatNavigation({
   }, [isVisible, restoring, startHistoryJump, subagentId])
   const linkTarget = useBotLinkItemTarget((state) => state.target)
   useEffect(() => {
-    if (isVisible && ready && linkTarget && linkTarget.sessionId === sessionId) {
-      const itemId = linkTarget.itemId
+    if (
+      isVisible &&
+      ready &&
+      linkTarget &&
+      botLinkTargetsPane(linkTarget, sessionId, scrollRef.current)
+    ) {
+      const { itemId, quotation } = linkTarget
       if (itemId === undefined) {
         consumeBotLinkItem(linkTarget)
         beginNavigation()
         scrollToBottom()
         return
       }
-      startHistoryJump({ kind: 'item', id: itemId }, (result) => {
+      startHistoryJump({ kind: 'item', id: itemId, quotation: quotation?.text }, (result) => {
         if (useBotLinkItemTarget.getState().target !== linkTarget) {
           return
         }
@@ -277,6 +287,7 @@ export function useNativeChatNavigation({
     isVisible,
     ready,
     linkTarget,
+    scrollRef,
     sessionId,
     startHistoryJump,
     beginNavigation,

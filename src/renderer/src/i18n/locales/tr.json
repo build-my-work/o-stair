@@ -7458,7 +7458,6 @@
           "a8149a3a5a": "Ad",
           "11fd2a7db8": "Git reposu",
           "c7b9f94456": "Yeni proje oluştur",
-          "b100311784": "Bir ad verin, Orca makul varsayılanlarla gerçek bir proje oluştursun.",
           "685b5eefe1": "{{parent}} içinde {{kind}}",
           "2a762f3b19": "Bu sunucuda Git kontrol ediliyor...",
           "fe1e616c5b": "Proje oluşturmak için Git gereklidir.",
@@ -31550,6 +31549,101 @@
       "submenuNote": "Resmi olarak desteklenmez. Kendi tercihinizle açıldı.",
       "turnOff": "Kullanımı kapat",
       "turnOnAction": "Aç…"
+    }
+  },
+  "stair": {
+    "chat": {
+      "ask": "Yan sohbette sor",
+      "other": "Başka bir sohbet…",
+      "side": {
+        "failed": "Yan sohbet açılamadı."
+      }
+    },
+    "epub": {
+      "contents": "İçindekiler",
+      "larger": "Yazıyı büyüt",
+      "loading": "EPUB açılıyor…",
+      "next": "İleri",
+      "openFailed": "EPUB açılamadı.",
+      "pageFailed": "Bu bölüm açılamadı.",
+      "previous": "Geri",
+      "smaller": "Yazıyı küçült",
+      "smallerSymbol": "A−",
+      "largerSymbol": "A+"
+    },
+    "mindmap": {
+      "conflict": "Zihin haritası diskte değişti. Düzenlemeleriniz hâlâ açık.",
+      "copied": "Zihin haritasının bağlantısı kopyalandı.",
+      "copyFailed": "Zihin haritasının bağlantısı kopyalanamadı.",
+      "copyLink": "Zihin haritasının bağlantısını kopyala",
+      "create": "Zihin haritası oluştur",
+      "exists": "Bu konumda zaten bir zihin haritası var.",
+      "invalid": "Bu dosya geçerli bir Drawnix panosu değil.",
+      "invalidLink": "Zihin haritası bağlantısı geçersiz.",
+      "new": "Yeni zihin haritası",
+      "noRemote": "Paylaşılabilir bağlantı için bir Git uzak deposu tanımlanmış kayıtlı bir depo gerekir.",
+      "processing": "Kart görselleri hâlâ işleniyor.",
+      "repoRequired": "Bağlantıyla eşleşen tek bir depo bu makinede kayıtlı olmalı.",
+      "tooLarge": "Zihin haritası 8 MiB sınırını aşıyor."
+    },
+    "note": {
+      "add": "Nota ekle",
+      "choose": "Not seç…",
+      "failed": "Seçim kaydedilemedi.",
+      "path": "Projedeki Markdown dosyası",
+      "save": "Seçimi kaydet",
+      "saved": "Seçim nota kaydedildi"
+    },
+    "notion": {
+      "apply": "Sayfayı kaydet",
+      "bindFailed": "Projenin Notion sayfası kaydedilemedi.",
+      "bindHint": "Çalışma alanındaki alıntıları seçili Codex hesabıyla bu Notion sayfasının altındaki sayfalara kaydedin.",
+      "check": "Erişimi denetle",
+      "choose": "Sayfa seç",
+      "connected": "Notion bağlantısı kuruldu.",
+      "copy": "Alıntıyı kopyala",
+      "create": "Alt sayfa oluştur",
+      "createProjectDescription": "Bir proje adı girin veya yeni proje klasöründe açmak için Notion sayfasının adresini yapıştırın.",
+      "createdUnbound": "Klasör oluşturuldu. Bağlantıyı tamamlamak için Notion adresini proje ayarlarına kaydedin.",
+      "default": "Projenin varsayılan notu olarak kullan",
+      "defaultFailed": "Varsayılan not değiştirilemedi.",
+      "excerpt": "Alıntı",
+      "finish": "Tarayıcıda oturum açtıktan sonra erişimi denetleyin.",
+      "folder": "Notion sayfasının yolu",
+      "folderInUse": "Bu proje klasörü zaten var. Başka bir konum seçin veya sayfayı proje ayarlarından bağlayın.",
+      "invalid": "Notion sayfasının tam adresini girin.",
+      "loading": "Notion sayfaları yükleniyor…",
+      "note": "Notion notu",
+      "open": "Notu aç",
+      "openProject": "Projenin Notion sayfasını aç",
+      "pageTitle": "Sayfa başlığı",
+      "projectFolder": "Notion proje klasörü",
+      "projectPage": "Projenin Notion sayfası",
+      "readable": "Sayfaya erişim doğrulandı",
+      "reload": "Yeniden yükle",
+      "root": "Proje kökü",
+      "save": "Alıntıyı kaydet",
+      "saved": "Kaydedildiği yer",
+      "saving": "Alıntı kaydediliyor…",
+      "signIn": "Oturum aç",
+      "updated": "Proje sayfası güncellendi."
+    },
+    "reader": {
+      "export": "Markdown olarak dışa aktar",
+      "highlight": "Vurgula",
+      "highlights": "Vurgular",
+      "limit": "Yeni vurgu eklemeden önce birini kaldırın.",
+      "page": "Sayfa {{page}}",
+      "progressFailed": "Okuma ilerlemesi kaydedilemedi.",
+      "rangeMissing": "Seçilen metin bulunamadı.",
+      "readFailed": "Vurgular yüklenemedi.",
+      "remove": "Kaldır",
+      "saveFailed": "Vurgu kaydedilemedi.",
+      "sourceChanged": "Kaynak dosya değişti. Alıntınıza hâlâ erişebilirsiniz."
+    },
+    "source": {
+      "chat": "Sohbet mesajı",
+      "unavailable": "Özgün seçim açılamadı."
     }
   }
 }

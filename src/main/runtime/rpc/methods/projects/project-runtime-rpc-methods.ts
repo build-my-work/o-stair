@@ -1,3 +1,4 @@
+import { PROJECT_NOTION_METHODS } from './project-notion-methods'
 import { defineMethod } from '../../core'
 import { projectRepoResultVisibilityForClient } from '../../workspace-client-views/repo-visibility-projection'
 import {
@@ -10,6 +11,7 @@ import {
 } from '../../../../../shared/rpc-contract/projects/project-runtime-params'
 
 export const PROJECT_RUNTIME_METHODS = [
+  ...PROJECT_NOTION_METHODS,
   defineMethod({
     name: 'project.list',
     permission: 'workspace',

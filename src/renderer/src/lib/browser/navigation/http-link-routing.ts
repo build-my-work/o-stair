@@ -1,3 +1,4 @@
+import { routeStairDocumentLink } from '../../links/open-stair-document-link'
 import {
   isRemoteLoopbackHttpLink,
   openOwnedSystemHttpLink,
@@ -155,7 +156,7 @@ export async function openSystemHttpLinkReportingOutcome(url: string): Promise<b
   }
 }
 
-export type HttpLinkDestination = 'orca-browser' | 'system-browser' | 'none'
+export type HttpLinkDestination = 'orca-browser' | 'system-browser' | 'stair-document' | 'none'
 
 // Route only external http(s); file/markdown targets stay with resolveMarkdownLinkTarget. Modifier-held resolves the user’s Shift choice; forceSystemBrowser is unconditional.
 export function openHttpLink(url: string, opts: OpenHttpLinkOptions = {}): HttpLinkDestination {
@@ -181,8 +182,10 @@ function executeHttpLink(
     return 'none'
   }
   const { worktreeId, allowRemoteInApp, forceSystemBrowser, forceInApp, sourceOwner } = opts
-  if (sourceOwner?.kind === 'unknown') {
-    return 'none'
+  const documentRoute =
+    sourceOwner?.kind === 'unknown' ? 'none' : routeStairDocumentLink(url, worktreeId)
+  if (documentRoute) {
+    return documentRoute
   }
   const state = storeAccessor?.()
   const effectiveSourceOwner = sourceOwner

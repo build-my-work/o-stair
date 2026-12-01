@@ -3,6 +3,39 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 
 export const FILE_COMMAND_SPECS: CommandSpec[] = [
   {
+    path: ['file', 'mindmap-read'],
+    summary: 'Read a Drawnix outline, node notes, IDs and disk revision',
+    usage: 'orca file mindmap-read <path.drawnix> [--worktree <selector>] [--json]',
+    positionalArgs: ['path'],
+    allowedFlags: [...GLOBAL_FLAGS, 'path', 'worktree']
+  },
+  {
+    path: ['file', 'mindmap-create'],
+    summary: 'Create a new Drawnix board, optionally populated from Markdown',
+    usage:
+      'orca file mindmap-create <path.drawnix> [--markdown-file <path>|--markdown <text>] [--worktree <selector>] [--json]',
+    positionalArgs: ['path'],
+    allowedFlags: [...GLOBAL_FLAGS, 'path', 'worktree', 'markdown', 'markdown-file']
+  },
+  {
+    path: ['file', 'mindmap-update'],
+    summary: 'Apply a batch of edits to the revision returned by mindmap-read',
+    usage:
+      'orca file mindmap-update <path.drawnix> --revision <revision> --operations-file <json-file> [--worktree <selector>] [--json]',
+    positionalArgs: ['path'],
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'path',
+      'worktree',
+      'revision',
+      'operations',
+      'operations-file'
+    ],
+    notes: [
+      'Pass an array of populate_empty {markdown}, insert_child {parentId,topic}, insert_sibling {nodeId,topic}, set_topic {nodeId,topic}, or set_note {nodeId,note} operations.'
+    ]
+  },
+  {
     path: ['file', 'open'],
     summary:
       'Open a file as a tab in its worktree without changing your view; --focus brings you to it',

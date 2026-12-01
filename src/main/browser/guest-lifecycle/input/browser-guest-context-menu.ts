@@ -14,19 +14,26 @@ export function setupGuestContextMenu(args: {
   resolveRenderer: ResolveRenderer
 }): () => void {
   const { browserTabId, guest, resolveRenderer } = args
-  const handler = (_event: Electron.Event, params: Electron.ContextMenuParams): void => {
+  let menuId = 0
+  const handler = async (params: Electron.ContextMenuParams): Promise<void> => {
+    const id = ++menuId
     const renderer = resolveRenderer(browserTabId)
     if (!renderer) {
       return
     }
     // Prefer screen coordinates to avoid viewport mismatches; retain guest coordinates as fallback.
     const cursor = screen.getCursorScreenPoint()
+    const extensionMenu = buildBrowserExtensionPageContextMenu(guest, params) ?? undefined
+    const target = await readGuestContextMenuTarget(guest, params)
+    if (menuId !== id || guest.isDestroyed() || renderer.isDestroyed()) {
+      return
+    }
     renderer.send('browser:context-menu-requested', {
-      ...readGuestContextMenuTarget(guest, params),
+      ...target,
       browserPageId: browserTabId,
       screenX: cursor.x,
       screenY: cursor.y,
-      extensionMenu: buildBrowserExtensionPageContextMenu(guest, params) ?? undefined
+      extensionMenu
     } satisfies BrowserContextMenuRequestedEvent)
   }
 
@@ -50,7 +57,7 @@ export function setupGuestContextMenu(args: {
     if (isContextMenuFromInjectedPress(guest)) {
       return
     }
-    handler(_event, params)
+    void handler(params)
 
     removeDismissListener()
     dismissHandler = (_evt: Electron.Event, mouse: Electron.MouseInputEvent): void => {
@@ -61,6 +68,7 @@ export function setupGuestContextMenu(args: {
       if (mouse.button === 'right') {
         return
       }
+      menuId++
       const renderer = resolveRenderer(browserTabId)
       if (renderer) {
         renderer.send('browser:context-menu-dismissed', { browserPageId: browserTabId })
@@ -73,6 +81,7 @@ export function setupGuestContextMenu(args: {
   guest.on('context-menu', contextMenuHandler)
 
   return () => {
+    menuId++
     try {
       guest.off('context-menu', contextMenuHandler)
       removeDismissListener()

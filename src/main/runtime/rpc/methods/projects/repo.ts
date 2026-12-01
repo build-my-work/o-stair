@@ -1,3 +1,4 @@
+import { repoNotionPage } from './repo-stair-notion'
 import { defineMethod } from '../../core'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { isRepoHidden } from '../../../../../shared/project/catalog/hidden-projects'
@@ -91,12 +92,18 @@ export const REPO_METHODS = [
     name: 'repo.add',
     permission: 'workspace',
     params: RepoPath,
-    handler: async (params, context) => ({
-      repo: projectRepoVisibilityForClient(
-        await context.runtime.addRepo(params.path, params.kind, undefined, params.displayName),
-        context
+    handler: async (params, context) => {
+      const repo = await context.runtime.addRepo(
+        params.path,
+        params.kind,
+        undefined,
+        params.displayName
       )
-    })
+      return {
+        repo: projectRepoVisibilityForClient(repo, context),
+        ...(params.notionPageUrl ? repoNotionPage(context.runtime, repo, params.notionPageUrl) : {})
+      }
+    }
   }),
   // Use a new ssh.target-management.v1 method: old repo.add would strip the target and register the path locally.
   defineMethod({
@@ -111,11 +118,23 @@ export const REPO_METHODS = [
     name: 'repo.create',
     permission: 'workspace',
     params: RepoCreate,
-    handler: async (params, context) =>
-      projectRepoResultVisibilityForClient(
-        await context.runtime.createRepo(params.parentPath, params.name, params.kind),
-        context
-      )
+    handler: async (params, context) => {
+      const result = await context.runtime.createRepo(params.parentPath, params.name, params.kind)
+      if (
+        params.notionPageUrl &&
+        params.kind === 'folder' &&
+        'repo' in result &&
+        result.repo.kind !== 'folder'
+      ) {
+        throw new Error('This path is already registered as a Git repository.')
+      }
+      return {
+        ...projectRepoResultVisibilityForClient(result, context),
+        ...('repo' in result && params.notionPageUrl
+          ? repoNotionPage(context.runtime, result.repo, params.notionPageUrl)
+          : {})
+      }
+    }
   }),
   // Older hosts answer method_not_found; clients then fall back to <host home>/orca/projects.
   defineMethod({
@@ -156,12 +175,15 @@ export const REPO_METHODS = [
     name: 'repo.show',
     permission: 'workspace',
     params: RepoShow,
-    handler: async (params, context) => ({
-      repo: projectRepoVisibilityForClient(
-        await context.runtime.showRepo(hostQualifiedRepoSelector(params.repo, params.repoHostId)),
-        context
+    handler: async (params, context) => {
+      const repo = await context.runtime.showRepo(
+        hostQualifiedRepoSelector(params.repo, params.repoHostId)
       )
-    })
+      return {
+        repo: projectRepoVisibilityForClient(repo, context),
+        ...repoNotionPage(context.runtime, repo)
+      }
+    }
   }),
   defineMethod({
     name: 'repo.update',

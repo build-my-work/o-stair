@@ -1,4 +1,7 @@
 import { PDFDataRangeTransport } from 'pdfjs-dist'
+import { sha256 } from '@noble/hashes/sha256'
+import { bytesToHex } from '@noble/hashes/utils'
+import type { PdfDocumentSource } from './pdf-document-loader'
 
 // Main's per-call bound for preview range reads; pdf.js may merge neighbouring chunks past it.
 const PREVIEW_RANGE_READ_MAX_BYTES = 4 * 1024 * 1024
@@ -61,4 +64,35 @@ async function readRange(
     read += piece.byteLength
   }
   return range
+}
+
+export async function pdfReadingRevision(
+  source: PdfDocumentSource,
+  getLoadedBytes: () => Promise<Uint8Array>,
+  signal: AbortSignal
+): Promise<string> {
+  signal.throwIfAborted()
+  const hash = sha256.create()
+  if ('url' in source) {
+    if (!source.length) {
+      throw new Error('PDF size is unavailable.')
+    }
+    // Read through the same renderer-owned grant in bounded pieces while PDF.js displays its first pages.
+    for (let offset = 0; offset < source.length;) {
+      signal.throwIfAborted()
+      const piece = await window.api.fs.readPreviewRange({
+        url: source.url,
+        offset,
+        length: Math.min(PREVIEW_RANGE_READ_MAX_BYTES, source.length - offset)
+      })
+      if (!piece.byteLength) {
+        throw new Error('PDF ended before the requested range')
+      }
+      hash.update(piece)
+      offset += piece.byteLength
+    }
+  } else {
+    hash.update('bytes' in source ? source.bytes : await getLoadedBytes())
+  }
+  return bytesToHex(hash.digest())
 }

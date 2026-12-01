@@ -1,3 +1,4 @@
+import { StairDocumentSelection } from '@/components/stair/StairDocumentSelection'
 import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment-owner'
 import type React from 'react'
 import { EditorContent } from '@tiptap/react'
@@ -218,6 +219,14 @@ export function RichMarkdownEditorSurface({
           onImagePick={onImagePick}
         />
         {headerSlot}
+        <StairDocumentSelection
+          rootRef={scrollContainerRef}
+          worktreeId={worktreeId}
+          filePath={filePath}
+          content={markdownReviewContent}
+          editor={editor}
+          sourceLineOffset={markdownSourceLineOffset}
+        />
         <div className="relative min-h-0 flex-1">
           <div
             ref={scrollContainerCallbackRef}

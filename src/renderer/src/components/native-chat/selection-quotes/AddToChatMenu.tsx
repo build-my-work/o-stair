@@ -1,3 +1,4 @@
+import { StairProjectChatTargets } from '@/components/stair/StairProjectChatTargets'
 import { Quote } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
@@ -86,6 +87,9 @@ export function AddToChatPointMenu({ menu }: { menu: OpenPointMenu }): React.JSX
         }}
       >
         <AddToChatTargets {...menu} />
+        {menu.projectChats && (
+          <StairProjectChatTargets sourceId={menu.worktreeId} quote={menu.quote} />
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

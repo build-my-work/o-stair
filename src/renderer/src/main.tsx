@@ -71,6 +71,13 @@ registerBrowserClientPageGuestMessageHandler(handleGuestWindowCloseMessage)
 const browserClientPageRenderer = installBrowserClientPageRenderer()
 import.meta.hot?.dispose(() => browserClientPageRenderer?.dispose())
 
+if (
+  document.documentElement.classList.contains('native-shell') &&
+  window.api?.platform?.get().platform === 'darwin'
+) {
+  document.title = 'O Stair'
+}
+
 const rootElement = document.getElementById('root')
 if (!rootElement) {
   recordRendererCrashBreadcrumb('renderer_root_missing')

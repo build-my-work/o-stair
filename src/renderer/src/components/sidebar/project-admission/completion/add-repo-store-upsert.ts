@@ -1,3 +1,4 @@
+import { mergeProjectCompatibilityProjects } from '../../../../../../shared/project/catalog/project-compatibility-merge'
 import { projectHostSetupProjectionFromRepos } from '../../../../../../shared/project/host-setup/project-host-setup-projection'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -40,7 +41,7 @@ export function upsertAddedRepoWithProjectHostSetup(
   // Direct IPC bypasses repo-slice compatibility projection; synchronize project-first state here.
   useAppStore.setState({
     repos,
-    projects: projection.projects,
+    projects: mergeProjectCompatibilityProjects(state.projects, projection.projects),
     projectHostSetups: projection.setups
   })
   return { alreadyPresent, repo: ownedRepo }

@@ -1,3 +1,6 @@
+import { stairDocumentLinkKind } from '../../../../../../shared/stair/stair-document-link'
+import { resolveNativeChatHttpLinkSourceOwner } from './native-chat-http-link-source-owner'
+import { openOwnedHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { useCallback, useState, type RefObject } from 'react'
 import {
   closeLinkActionRequest,
@@ -69,6 +72,17 @@ export function useNativeChatLinkClick(
   const onLinkClick = useCallback<CommentMarkdownLinkClickHandler>(
     (event, href) => {
       if (!context) {
+        return
+      }
+      if (href && stairDocumentLinkKind(href)) {
+        event.preventDefault()
+        openOwnedHttpLink(href, {
+          worktreeId: context.worktreeId,
+          sourceOwner: resolveNativeChatHttpLinkSourceOwner(
+            useAppStore.getState(),
+            context.worktreeId
+          )
+        })
         return
       }
       const route = routeNativeChatHref(href)

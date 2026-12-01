@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type React from 'react'
+import { EMPTY_DRAWNIX } from '../../../../../../shared/stair/mindmap/drawnix-format'
+import {
+  assertFileWriteApplied,
+  missingOrIdenticalPrecondition
+} from '../../../../../../shared/file-write/file-write-disk-precondition'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
@@ -11,6 +16,7 @@ import type { FileExplorerRowProjection } from '../tree/file-explorer-row-projec
 import { commitFileExplorerOp } from './fileExplorerUndoRedo'
 import {
   createRuntimePath,
+  writeRuntimeFile,
   deleteRuntimePath
 } from '@/runtime/files/mutations/runtime-file-mutation-client'
 import {
@@ -33,7 +39,7 @@ type UseFileExplorerInlineInputParams = {
 type UseFileExplorerInlineInputResult = {
   inlineInput: InlineInput | null
   inlineInputIndex: number
-  startNew: (type: 'file' | 'folder', parentPath: string, depth: number) => void
+  startNew: (type: 'file' | 'folder' | 'mindmap', parentPath: string, depth: number) => void
   startRename: (node: TreeNode) => void
   dismissInlineInput: () => void
   handleInlineSubmit: (value: string) => void
@@ -80,7 +86,7 @@ export function useFileExplorerInlineInput({
   }, [inlineInput, rowProjection, displayRootPath])
 
   const startNew = useCallback(
-    (type: 'file' | 'folder', parentPath: string, depth: number) => {
+    (type: 'file' | 'folder' | 'mindmap', parentPath: string, depth: number) => {
       if (activeWorktreeId && parentPath !== displayRootPath && !expanded.has(parentPath)) {
         toggleDir(activeWorktreeId, parentPath)
       }
@@ -118,7 +124,11 @@ export function useFileExplorerInlineInput({
         setInlineInput(null)
         return
       }
-      const name = value.trim()
+      const enteredName = value.trim()
+      const name =
+        inlineInput.type === 'mindmap' && !/\.drawnix$/i.test(enteredName)
+          ? `${enteredName}.drawnix`
+          : enteredName
       if (inlineInput.type === 'rename' && name === inlineInput.existingName) {
         setInlineInput(null)
         return
@@ -151,11 +161,34 @@ export function useFileExplorerInlineInput({
               expectedSshConnectionGeneration: operationRoute.expectedSshConnectionGeneration
             }
             operationGuard.assertCurrent()
-            await createRuntimePath(
-              fileContext,
-              fullPath,
-              inlineInput.type === 'folder' ? 'directory' : 'file'
-            )
+            const createFile = async (): Promise<void> => {
+              const currentRoute = operationGuard.assertCurrent()
+              const context = {
+                ...fileContext,
+                target: currentRoute.target,
+                connectionId: currentRoute.connectionId
+              }
+              if (!/\.drawnix$/i.test(fullPath)) {
+                await createRuntimePath(context, fullPath, 'file')
+                return
+              }
+              const written = await writeRuntimeFile(
+                context,
+                fullPath,
+                EMPTY_DRAWNIX,
+                undefined,
+                missingOrIdenticalPrecondition(EMPTY_DRAWNIX)
+              )
+              assertFileWriteApplied(written)
+              if (written.ok && written.unchanged) {
+                throw new Error(
+                  translate('stair.mindmap.exists', 'A mind map already exists at this path.')
+                )
+              }
+            }
+            await (inlineInput.type === 'folder'
+              ? createRuntimePath(fileContext, fullPath, 'directory')
+              : createFile())
             const parentForRefresh = inlineInput.parentPath
             if (inlineInput.type === 'folder') {
               commitFileExplorerOp({
@@ -201,22 +234,13 @@ export function useFileExplorerInlineInput({
                   await refreshDir(parentForRefresh)
                 },
                 redo: async () => {
-                  const currentRoute = operationGuard.assertCurrent()
-                  await createRuntimePath(
-                    {
-                      ...fileContext,
-                      target: currentRoute.target,
-                      connectionId: currentRoute.connectionId
-                    },
-                    fullPath,
-                    'file'
-                  )
+                  await createFile()
                   await refreshDir(parentForRefresh)
                 }
               })
             }
             await refreshDir(inlineInput.parentPath)
-            if (inlineInput.type === 'file') {
+            if (inlineInput.type !== 'folder') {
               const runtimeEnvironmentId = runtimeTargetEnvironmentId(fileContext.target)
               openFile(
                 {

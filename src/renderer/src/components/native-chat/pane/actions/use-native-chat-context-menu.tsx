@@ -1,3 +1,4 @@
+import type { StairChatSource } from '../../selection-quotes/NativeChatSelectionQuote'
 import {
   useCallback,
   useRef,
@@ -66,6 +67,7 @@ type NativeChatContextMenuState = {
 }
 
 export type UseNativeChatContextMenuArgs = {
+  stairChat?: StairChatSource
   rootRef: RefObject<HTMLElement | null>
   composerRef: RefObject<NativeChatComposerHandle | null>
   enabled?: boolean
@@ -137,6 +139,7 @@ export const emptyNativeChatContextMenuActions: Omit<NativeChatContextMenuAction
 }
 
 export function useNativeChatContextMenu({
+  stairChat,
   rootRef,
   composerRef,
   enabled = true,
@@ -247,6 +250,7 @@ export function useNativeChatContextMenu({
       <DropdownMenu open={enabled && state.open && hasItems} onOpenChange={setOpen} modal={false}>
         {/* Mounted here as the menu root adds no DOM; it steps aside while the menu is open. */}
         <NativeChatSelectionQuote
+          stairChat={stairChat}
           rootRef={rootRef}
           composerRef={composerRef}
           enabled={enabled && !(state.open && hasItems)}

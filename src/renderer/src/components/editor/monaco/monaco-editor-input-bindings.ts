@@ -2,6 +2,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import type { editor } from 'monaco-editor'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
+import { captureFileQuoteLocation } from '../../../../../shared/stair/file-quotation'
 import { translate } from '@/i18n/i18n'
 import { getMonacoCodebaseSearchQuery } from './monaco-codebase-search'
 import { formatSelectionReference } from '../contextual-copy/selection-copy'
@@ -23,6 +24,7 @@ import type { MonacoEditorPropsRef } from './monaco-editor-mount-params'
 
 type MonacoEditorInputBindingsParams = {
   editorInstance: editor.IStandaloneCodeEditor
+  filePath: string
   worktreeId: string | undefined
   editorContainerRef: MutableRefObject<HTMLDivElement | null>
   propsRef: MonacoEditorPropsRef
@@ -41,6 +43,7 @@ export function installMonacoEditorInputBindings(params: MonacoEditorInputBindin
 } {
   const {
     editorInstance,
+    filePath,
     worktreeId,
     editorContainerRef,
     propsRef,
@@ -139,6 +142,43 @@ export function installMonacoEditorInputBindings(params: MonacoEditorInputBindin
       })
     }
   })
+  const noteActions = worktreeId
+    ? (['default', 'choose'] as const).map((mode, index) =>
+        editorInstance.addAction({
+          id: `ostair.note.${mode}`,
+          label:
+            mode === 'default'
+              ? translate('stair.note.add', 'Add note')
+              : translate('stair.note.choose', 'Choose note…'),
+          precondition: 'editorHasSelection',
+          contextMenuGroupId: '9_cutcopypaste',
+          contextMenuOrder: 6 + index,
+          run: async () => {
+            const model = editorInstance.getModel()
+            const range = editorInstance.getSelection()
+            if (!model || !range || range.isEmpty()) {
+              return
+            }
+            const text = model.getValueInRange(range)
+            const excerpt = {
+              worktreeId,
+              text,
+              source: {
+                kind: 'file' as const,
+                filePath,
+                ...captureFileQuoteLocation(
+                  model.getValue(),
+                  text,
+                  model.getOffsetAt(range.getStartPosition())
+                )
+              }
+            }
+            const { openStairNote } = await import('@/components/stair/StairQuoteActions')
+            openStairNote(excerpt, mode)
+          }
+        })
+      )
+    : []
   const onLargeTextPaste = (event: ClipboardEvent): void => {
     if (!event.composedPath().includes(editorDomNode)) {
       return
@@ -169,6 +209,7 @@ export function installMonacoEditorInputBindings(params: MonacoEditorInputBindin
       pasteCaptureNode.removeEventListener('paste', onLargeTextPaste, { capture: true })
       searchInFilesAction.dispose()
       addToChatAction.dispose()
+      noteActions.forEach((action) => action.dispose())
     }
   }
 }

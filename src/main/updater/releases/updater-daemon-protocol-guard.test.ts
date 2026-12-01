@@ -10,7 +10,6 @@ vi.mock('electron', () => ({ net: { fetch: netFetchMock, request: netRequestMock
 
 const ORIGINAL_PLATFORM = process.platform
 const ORIGINAL_ARCH = process.arch
-const RELEASES = 'https://github.com/stablyai/orca/releases'
 const HOURLY = '1.4.281-hourly.202611281800'
 
 const LEGS = [
@@ -35,20 +34,24 @@ function manifestYaml(version: string, protocol: number | null): string {
 }
 
 function serveReleases(releases: Release[], manifestName: string, latestStable: string): string[] {
+  const releasesUrl =
+    process.platform === 'darwin'
+      ? 'https://github.com/build-my-work/o-stair/releases'
+      : 'https://github.com/stablyai/orca/releases'
   const manifestUrls: string[] = []
   netFetchMock.mockImplementation((url: string) => {
     const respond = (status: number, body = '') =>
       Promise.resolve({ ok: status < 300, status, text: () => Promise.resolve(body) })
-    if (url === `${RELEASES}.atom`) {
+    if (url === `${releasesUrl}.atom`) {
       return respond(
         200,
         `<feed>${releases
-          .map(({ tag }) => `<entry><link href="${RELEASES}/tag/${tag}"/></entry>`)
+          .map(({ tag }) => `<entry><link href="${releasesUrl}/tag/${tag}"/></entry>`)
           .join('')}</feed>`
       )
     }
     const release = releases.find(
-      ({ tag }) => url === `${RELEASES}/download/${tag}/${manifestName}`
+      ({ tag }) => url === `${releasesUrl}/download/${tag}/${manifestName}`
     )
     if (release) {
       manifestUrls.push(url)
@@ -61,8 +64,8 @@ function serveReleases(releases: Release[], manifestName: string, latestStable: 
       abort: () => {},
       end: () => {
         queueMicrotask(() => {
-          if (url === `${RELEASES}/latest`) {
-            request.emit('redirect', 302, 'GET', `${RELEASES}/tag/${latestStable}`)
+          if (url === `${releasesUrl}/latest`) {
+            request.emit('redirect', 302, 'GET', `${releasesUrl}/tag/${latestStable}`)
           } else if (redirect === 'manual') {
             request.emit('redirect', 302, 'GET', 'https://objects.githubusercontent.com/asset')
           } else {

@@ -1,4 +1,6 @@
 import { Fragment } from 'react'
+import { selectNoteBinding } from '@/components/stair/StairNotionNotes'
+import { chooseStairChat, openStairNote } from '@/components/stair/StairQuoteActions'
 import { useAppStore } from '@/store/index'
 import { isMac } from '@/app-shell/chrome/app-window-chrome'
 import { translate } from '@/i18n/i18n'
@@ -58,6 +60,7 @@ function searchLabelText(selection: string): string {
 }
 
 type BrowserPageContextMenuItemsProps = {
+  worktreeId?: string
   menu: BrowserPageContextMenuState
   canGoBack: boolean
   canGoForward: boolean
@@ -73,7 +76,8 @@ function buildMenuSections(
     canGoForward,
     actions,
     onClose,
-    searchEngine
+    searchEngine,
+    worktreeId
   }: BrowserPageContextMenuItemsProps & { searchEngine: SearchEngine },
   t: Translate = translate
 ): MenuItem[][] {
@@ -213,6 +217,48 @@ function buildMenuSections(
         () => void window.api.ui.writeClipboardText(image.url)
       )
     ])
+  }
+  if (worktreeId && selectionText && !editable) {
+    const address = URL.parse(menu.selectionFrameUrl || menu.pageUrl)
+    if (
+      address &&
+      ['https:', 'http:'].includes(address.protocol) &&
+      !address.username &&
+      !address.password
+    ) {
+      const excerpt = {
+        worktreeId,
+        text: selectionText,
+        source: {
+          kind: 'web' as const,
+          url: address.href,
+          title: address.hostname,
+          anchor: menu.selectionAnchor
+        }
+      }
+      const binding = selectNoteBinding(useAppStore.getState(), worktreeId)
+      sections.push([
+        item(t('components.native-chat.addSelectionToChat', 'Add to chat'), () =>
+          chooseStairChat(excerpt, menu)
+        ),
+        item(binding?.defaultNote?.title ?? t('stair.note.add', 'Add note'), () =>
+          openStairNote(excerpt)
+        ),
+        item(
+          binding
+            ? t('stair.notion.choose', 'Choose page')
+            : t('stair.note.choose', 'Choose note…'),
+          () => openStairNote(excerpt, 'choose')
+        ),
+        ...(binding
+          ? [
+              item(t('stair.notion.create', 'Create a child page'), () =>
+                openStairNote(excerpt, 'new')
+              )
+            ]
+          : [])
+      ])
+    }
   }
   if (selectionText) {
     sections.push([

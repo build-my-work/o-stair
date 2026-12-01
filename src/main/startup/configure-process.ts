@@ -220,6 +220,9 @@ export function configureDevUserDataPath(isDev: boolean): void {
   }
 
   if (!isDev) {
+    if (process.platform === 'darwin' && !app.commandLine.getSwitchValue('user-data-dir')) {
+      app.setPath('userData', join(app.getPath('appData'), 'o-stair'))
+    }
     return
   }
   const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
@@ -229,7 +232,10 @@ export function configureDevUserDataPath(isDev: boolean): void {
     return
   }
   // Why: launches that bypass the dev runner still need a dev-only path, or they overwrite the packaged app's runtime pointer under userData and break the orca CLI.
-  app.setPath('userData', join(app.getPath('appData'), 'orca-dev'))
+  app.setPath(
+    'userData',
+    join(app.getPath('appData'), process.platform === 'darwin' ? 'o-stair-dev' : 'orca-dev')
+  )
 }
 
 function areSameE2EHomePath(left: string, right: string): boolean {

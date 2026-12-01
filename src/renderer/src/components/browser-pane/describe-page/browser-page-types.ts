@@ -41,7 +41,14 @@ export type BrowserChromeShortcutScope =
 
 export type BrowserPageContextMenuState = Pick<
   BrowserContextMenuRequestedEvent,
-  'linkUrl' | 'pageUrl' | 'selectionText' | 'editable' | 'image' | 'extensionMenu'
+  | 'linkUrl'
+  | 'pageUrl'
+  | 'selectionText'
+  | 'selectionFrameUrl'
+  | 'selectionAnchor'
+  | 'editable'
+  | 'image'
+  | 'extensionMenu'
 > & {
   x: number
   y: number

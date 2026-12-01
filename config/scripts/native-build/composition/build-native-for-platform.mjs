@@ -129,7 +129,7 @@ function runPnpmScript(scriptName) {
   }
   const label = scriptName.replace(/^build:|-macos$/g, '')
   const { command, prefixArgs, shell } = resolvePnpmCliInvocation()
-  const child = spawn(command, [...prefixArgs, 'run', scriptName], {
+  const child = spawn(command, [...prefixArgs, 'run', scriptName, ...process.argv.slice(2)], {
     detached: true,
     shell,
     stdio: ['ignore', 'pipe', 'pipe']

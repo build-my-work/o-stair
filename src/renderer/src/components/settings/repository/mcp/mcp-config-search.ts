@@ -11,6 +11,10 @@ export function getRepositoryMcpConfigSearchEntries(
   const translateSearchKeyword = searchKeywordTranslator(t)
   return [
     {
+      title: t('stair.notion.projectPage', 'Notion project page'),
+      keywords: [t('stair.notion.note', 'Notion note'), repo.displayName]
+    },
+    {
       title: t('auto.components.settings.repository.search.b1b5a4139d', 'MCP configs'),
       description: t(
         'auto.components.settings.repository.search.3c31801626',
