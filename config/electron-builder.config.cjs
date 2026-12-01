@@ -308,11 +308,12 @@ module.exports = {
   ],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
-  ...(devChannelBuildVersion
-    ? { extraMetadata: { version: devChannelBuildVersion } }
-    : localBuildVersion
-      ? { extraMetadata: { version: localBuildVersion } }
-      : {}),
+  extraMetadata: {
+    ...(isStairMac ? { name: 'o-stair' } : {}),
+    ...(devChannelBuildVersion || localBuildVersion
+      ? { version: devChannelBuildVersion || localBuildVersion }
+      : {})
+  },
   directories: {
     buildResources: 'resources/build'
   },
@@ -803,6 +804,8 @@ module.exports = {
     include: resolve(__dirname, 'nsis', 'orca-installer-hooks.nsh')
   },
   mac: {
+    // electron-builder normalizes spaces in update URLs but retains them on disk.
+    artifactName: 'O-Stair-${version}-${arch}-mac.${ext}',
     // Alternate rank preserves Finder’s default; one entry per extension because app-builder globs the value as a string.
     fileAssociations: [
       ...MARKDOWN_FILE_EXTENSIONS.map((ext) => ({

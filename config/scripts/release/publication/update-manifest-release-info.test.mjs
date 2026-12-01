@@ -13,6 +13,7 @@ const builderConfig = require('../../../electron-builder.config.cjs')
 const requireFromBuilder = createRequire(require.resolve('electron-builder/package.json'))
 const requireFromLib = createRequire(requireFromBuilder.resolve('app-builder-lib/package.json'))
 const { Platform } = requireFromLib('./out/core')
+const { expandMacro } = requireFromLib('./out/util/macroExpander')
 const { Arch } = requireFromLib('builder-util')
 const { createUpdateInfoTasks, writeUpdateInfoFiles } = requireFromLib(
   './out/publish/updateInfoBuilder'
@@ -25,7 +26,12 @@ const LEGS = [
   {
     platform: Platform.MAC,
     arch: Arch.arm64,
-    file: 'Orca-1.0.0-arm64-mac.zip',
+    file: expandMacro(
+      builderConfig.mac.artifactName,
+      'arm64',
+      { version: '1.0.0' },
+      { ext: 'zip' }
+    ),
     yml: 'latest-mac.yml'
   },
   { platform: Platform.WINDOWS, arch: Arch.x64, file: 'orca-windows-setup.exe', yml: 'latest.yml' },
@@ -76,6 +82,10 @@ describe('built update manifests', () => {
 
       expect(readdirSync(outDir).filter((name) => name.endsWith('.yml'))).toEqual([yml])
       const manifest = parse(readFileSync(join(outDir, yml), 'utf8'))
+      if (platform === Platform.MAC) {
+        expect(file).toBe('O-Stair-1.0.0-arm64-mac.zip')
+        expect(manifest.files[0].url).toBe(file)
+      }
       expect(readManifestDaemonProtocolVersion(manifest)).toBe(PROTOCOL_VERSION)
     }
   )
