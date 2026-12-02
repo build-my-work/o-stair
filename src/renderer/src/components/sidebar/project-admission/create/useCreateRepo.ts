@@ -3,7 +3,7 @@ import {
   notionProjectFolderName
 } from '../../../../../../shared/project/stair-notion'
 import { getProjectHostSetupForRepo } from '../../../../../../shared/project/host-setup/project-host-setup-lookup'
-import { openOwnedHttpLink } from '@/lib/browser/navigation/http-link-routing'
+import { openProjectNotionPage } from '@/lib/browser/navigation/open-project-notion-page'
 import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
@@ -228,15 +228,7 @@ export function useCreateRepo(
           })
         }
         if (page && folderWorktree) {
-          openOwnedHttpLink(page.url, {
-            sourceOwner:
-              target.kind === 'environment'
-                ? { kind: 'runtime', runtimeEnvironmentId: target.environmentId }
-                : { kind: 'local' },
-            worktreeId: folderWorktree.id,
-            forceInApp: true,
-            allowRemoteInApp: true
-          })
+          openProjectNotionPage(page.url, folderWorktree.id, target)
         }
         await markOnboardingProjectAdded('addedFolder')
         closeModal()

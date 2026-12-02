@@ -39,6 +39,22 @@ export function createOrcaMediaRangeTransport(
   return new OrcaMediaRangeTransport(length, null)
 }
 
+async function readPreviewPiece(
+  url: string,
+  offset: number,
+  remaining: number
+): Promise<Uint8Array> {
+  const piece = await window.api.fs.readPreviewRange({
+    url,
+    offset,
+    length: Math.min(PREVIEW_RANGE_READ_MAX_BYTES, remaining)
+  })
+  if (piece.byteLength === 0) {
+    throw new Error('PDF ended before the requested range')
+  }
+  return piece
+}
+
 async function readRange(
   url: string,
   begin: number,
@@ -52,14 +68,8 @@ async function readRange(
     if (isAborted()) {
       throw new Error('PDF range read cancelled')
     }
-    const piece = await window.api.fs.readPreviewRange({
-      url,
-      offset: begin + read,
-      length: Math.min(PREVIEW_RANGE_READ_MAX_BYTES, end - begin - read)
-    })
-    if (piece.byteLength === 0) {
-      throw new Error('PDF ended before the requested range')
-    }
+    const offset = begin + read
+    const piece = await readPreviewPiece(url, offset, end - offset)
     range.set(piece, read)
     read += piece.byteLength
   }
@@ -80,14 +90,7 @@ export async function pdfReadingRevision(
     // Read through the same renderer-owned grant in bounded pieces while PDF.js displays its first pages.
     for (let offset = 0; offset < source.length;) {
       signal.throwIfAborted()
-      const piece = await window.api.fs.readPreviewRange({
-        url: source.url,
-        offset,
-        length: Math.min(PREVIEW_RANGE_READ_MAX_BYTES, source.length - offset)
-      })
-      if (!piece.byteLength) {
-        throw new Error('PDF ended before the requested range')
-      }
+      const piece = await readPreviewPiece(source.url, offset, source.length - offset)
       hash.update(piece)
       offset += piece.byteLength
     }

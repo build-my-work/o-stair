@@ -16,7 +16,7 @@ import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { resolveWorktreeOperationRoute } from '@/lib/workspace/ownership/worktree-operation-route'
-import { openOwnedHttpLink } from '@/lib/browser/navigation/http-link-routing'
+import { openProjectNotionPage } from '@/lib/browser/navigation/open-project-notion-page'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../ui/dialog'
@@ -307,15 +307,7 @@ export function StairNotionNoteDialog() {
             <DialogFooter>
               <Button
                 onClick={() => {
-                  openOwnedHttpLink(saved.page.url, {
-                    sourceOwner:
-                      note.target.kind === 'environment'
-                        ? { kind: 'runtime', runtimeEnvironmentId: note.target.environmentId }
-                        : { kind: 'local' },
-                    worktreeId: note.worktreeId,
-                    forceInApp: true,
-                    allowRemoteInApp: true
-                  })
+                  openProjectNotionPage(saved.page.url, note.worktreeId, note.target)
                   useNote.setState(empty)
                 }}
               >

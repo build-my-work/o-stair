@@ -11,7 +11,8 @@ import { notionPageLink, type StairNotionBranch } from '../../../../../shared/pr
 import { getProjectSetupRuntimeTarget } from '@/store/projects/project-host-routing'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { getRepoMainWorktreeId } from '../../../../../shared/worktree/id'
-import { openOwnedHttpLink, openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
+import { openProjectNotionPage } from '@/lib/browser/navigation/open-project-notion-page'
+import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { useTranslate } from '@/i18n/use-translate'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { Button } from '../../ui/button'
@@ -113,17 +114,7 @@ function NotionSettings({ project, repo, update, forceVisible }: Props) {
             <Button
               size="sm"
               variant="outline"
-              onClick={() =>
-                openOwnedHttpLink(root.url, {
-                  sourceOwner:
-                    target.kind === 'environment'
-                      ? { kind: 'runtime', runtimeEnvironmentId: target.environmentId }
-                      : { kind: 'local' },
-                  worktreeId: getRepoMainWorktreeId(repo),
-                  forceInApp: true,
-                  allowRemoteInApp: true
-                })
-              }
+              onClick={() => openProjectNotionPage(root.url, getRepoMainWorktreeId(repo), target)}
             >
               {t('stair.notion.openProject', 'Open project Notion page')}
             </Button>

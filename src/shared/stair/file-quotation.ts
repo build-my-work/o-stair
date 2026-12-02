@@ -2,14 +2,22 @@ import { getDiskBaselineSignature } from '../file-write/disk-baseline-signature'
 
 type FileQuoteLocator = { revision?: string; start?: number }
 
+function uniqueTextOffset(content: string, text: string): number | undefined {
+  if (!text) {
+    return undefined
+  }
+  const first = content.indexOf(text)
+  return first !== -1 && first === content.lastIndexOf(text) ? first : undefined
+}
+
 function textLocation(content: string, text: string, knownStart?: number) {
   if (!text) {
     return null
   }
   let start = knownStart
   if (start === undefined || start < 0 || !content.startsWith(text, start)) {
-    start = content.indexOf(text)
-    if (start === -1 || content.lastIndexOf(text) !== start) {
+    start = uniqueTextOffset(content, text)
+    if (start === undefined) {
       return null
     }
   }
@@ -49,11 +57,11 @@ export function markdownQuoteStart(
   const start = lines.slice(0, fromLine - 1).join('').length
   const block = lines.slice(fromLine - 1, toLine).join('')
   if (rendered?.blockText && rendered.blockText.startsWith(text, rendered.offset)) {
-    const blockStart = block.indexOf(rendered.blockText)
-    if (blockStart !== -1 && block.lastIndexOf(rendered.blockText) === blockStart) {
+    const blockStart = uniqueTextOffset(block, rendered.blockText)
+    if (blockStart !== undefined) {
       return start + blockStart + rendered.offset
     }
   }
-  const offset = block.indexOf(text)
-  return text && offset !== -1 && block.lastIndexOf(text) === offset ? start + offset : undefined
+  const offset = uniqueTextOffset(block, text)
+  return offset === undefined ? undefined : start + offset
 }

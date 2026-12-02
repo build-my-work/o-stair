@@ -1,3 +1,4 @@
+import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { getRequiredStringFlag } from '../arguments/flags'
 import { readTextOrFileFlag } from '../arguments/command-body-input'
 import type { HandlerContext } from '../dispatch/dispatch'
@@ -15,20 +16,20 @@ export async function runMindmapCommand(
     getRequiredStringFlag(ctx.flags, 'path')
   )
   const params = { worktree, relativePath: relativePath.replaceAll('\\', '/') }
-  const result =
-    action === 'read'
-      ? await ctx.client.call('files.mindmapRead', params)
-      : action === 'create'
-        ? await ctx.client.call('files.mindmapCreate', {
-            ...params,
-            markdown: await readTextOrFileFlag(ctx.flags, ctx.cwd, 'markdown', false)
-          })
-        : await ctx.client.call('files.mindmapUpdate', {
-            ...params,
-            revision: getRequiredStringFlag(ctx.flags, 'revision'),
-            operations: JSON.parse(
-              (await readTextOrFileFlag(ctx.flags, ctx.cwd, 'operations', true))!
-            )
-          })
+  let result: RuntimeRpcSuccess<unknown>
+  if (action === 'read') {
+    result = await ctx.client.call('files.mindmapRead', params)
+  } else if (action === 'create') {
+    const markdown = await readTextOrFileFlag(ctx.flags, ctx.cwd, 'markdown', false)
+    result = await ctx.client.call('files.mindmapCreate', { ...params, markdown })
+  } else {
+    const revision = getRequiredStringFlag(ctx.flags, 'revision')
+    const operations = await readTextOrFileFlag(ctx.flags, ctx.cwd, 'operations', true)
+    result = await ctx.client.call('files.mindmapUpdate', {
+      ...params,
+      revision,
+      operations: JSON.parse(operations!)
+    })
+  }
   printResult(result, ctx.json, (value) => JSON.stringify(value, null, 2))
 }
