@@ -1,3 +1,5 @@
+import { findPage } from '@/store/slices/browser/pages/browser-page-records'
+import { addNote } from '@/components/stair/notes/actions'
 import { Fragment } from 'react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -62,6 +64,7 @@ function searchLabelText(selection: string): string {
 }
 
 type BrowserPageContextMenuItemsProps = {
+  source: { browserPageId: string; worktreeId: string }
   menu: BrowserPageContextMenuState
   canGoBack: boolean
   canGoForward: boolean
@@ -76,6 +79,7 @@ function buildMenuSections(
     canGoBack,
     canGoForward,
     actions,
+    source,
     onClose,
     searchEngine
   }: BrowserPageContextMenuItemsProps & { searchEngine: SearchEngine },
@@ -225,6 +229,15 @@ function buildMenuSections(
   }
   if (selectionText) {
     sections.push([
+      item(t('stair.addNote', 'Add Note'), () => {
+        const page = findPage(useAppStore.getState().browserPagesByWorkspace, source.browserPageId)
+        addNote({
+          worktreeId: source.worktreeId,
+          text: selectionText,
+          title: page?.title || pageUrl || 'Browser',
+          url: pageUrl
+        })
+      }),
       // Why: an editable field's Copy is already in its edit section.
       ...(editable
         ? []

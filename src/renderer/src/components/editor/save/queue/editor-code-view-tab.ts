@@ -30,6 +30,9 @@ export function isCodeViewTab(
   if (file.mode !== 'edit' || state.editorViewMode?.[file.id] === 'changes') {
     return false
   }
+  if (/\.drawnix$/i.test(file.filePath)) {
+    return false
+  }
   // Read-only tabs always render raw Monaco source, regardless of type.
   if (file.readOnly === true) {
     return true

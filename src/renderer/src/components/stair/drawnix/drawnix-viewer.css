@@ -1,0 +1,34 @@
+[data-stair-drawnix] .drawnix,
+[data-stair-drawnix] .plait-board-container {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+[data-stair-drawnix] .board-active-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+[data-stair-drawnix] .theme-default .board-host-svg {
+  background: var(--background);
+}
+
+[data-stair-drawnix] .theme-default [plait-mind_child] .plait-text-container {
+  color: var(--foreground);
+}
+
+/* Plait measures glyph widths without the app shell's letter spacing. */
+[data-stair-drawnix] .plait-text-container {
+  letter-spacing: normal;
+}
+
+[data-stair-drawnix] .island {
+  --island-bg-color: var(--popover);
+  --island-border-color: var(--border);
+  --color-on-surface: var(--popover-foreground);
+  --icon-fill-color: var(--popover-foreground);
+  --color-surface-high: var(--accent);
+  --color-surface-secondary-container: transparent;
+}

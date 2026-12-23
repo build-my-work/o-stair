@@ -1,3 +1,4 @@
+import { parseStairFileLink } from '../../../../../../shared/stair/stair-file-link'
 import { createMarkdownTokenizerStart } from '../../markdown/source-scanning/markdown-tokenizer-start'
 import {
   getRenderedAttributes,
@@ -110,6 +111,8 @@ export function createRichMarkdownExtensions({
       defaultLanguage: null
     }),
     RichMarkdownLink.configure({
+      isAllowedUri: (href, { defaultValidate }) =>
+        defaultValidate(href) || parseStairFileLink(href) !== null,
       openOnClick: false,
       autolink: true
     }),

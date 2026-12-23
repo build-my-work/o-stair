@@ -22,6 +22,11 @@ import type { TabBarCreateMenuController } from './tab-bar-create-menu-contract'
 import type { TabBarCreateMenuShell } from './use-tab-bar-create-menu-shell'
 import { usePluginNewFileMenuOptions } from './use-plugin-new-file-menu-options'
 
+async function createMindmap(groupId: string): Promise<void> {
+  const { createMindmapFile } = await import('@/components/stair/drawnix/create-mindmap')
+  await createMindmapFile(groupId)
+}
+
 export function useTabBarCreateMenuController({
   worktreeId,
   resolvedGroupId,
@@ -186,6 +191,9 @@ export function useTabBarCreateMenuController({
         break
       case 'new-markdown':
         onNewFileTab?.()
+        break
+      case 'new-drawnix':
+        void createMindmap(resolvedGroupId)
         break
       case 'open-markdown':
         onOpenFileTab?.()

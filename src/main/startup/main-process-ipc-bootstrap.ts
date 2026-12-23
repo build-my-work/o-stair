@@ -99,6 +99,12 @@ export function registerMainProcessIpcHandlers(): void {
     return consumePendingOpenMainView(event.sender.id)
   })
   ipcMain.handle('ui:consumePendingSkillShare', () => state.deepLinks.consumeSkillShare())
+  ipcMain.handle('ui:consumePendingStairFileLink', (event) => {
+    if (!isFullTrustRendererSender(event.sender)) {
+      throw new Error('Unauthorized Stair link sender')
+    }
+    return state.deepLinks.consumeStairFileLink()
+  })
   ipcMain.handle('ui:consumePendingBotLink', async () => {
     const { areHostBotsEnabled } = await import('../bots/bot-team-policy')
     // Bots off: the link only brings Orca forward.

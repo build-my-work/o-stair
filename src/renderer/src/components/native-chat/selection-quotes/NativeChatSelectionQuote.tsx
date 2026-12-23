@@ -36,16 +36,19 @@ export function composerQuoteTarget(
 export function NativeChatSelectionQuote({
   rootRef,
   composerRef,
+  onNote,
   enabled
 }: {
   rootRef: RefObject<HTMLElement | null>
   composerRef: RefObject<NativeChatQuoteTarget | null>
   enabled: boolean
+  onNote?: (text: string) => void
 }): React.JSX.Element {
   return (
     <SelectionAddToChatPopover
       rootRef={rootRef}
       enabled={enabled}
+      onNote={onNote}
       readQuotable={(root) =>
         composerRef.current?.acceptsText() ? readNativeChatQuotableSelection(root) : null
       }

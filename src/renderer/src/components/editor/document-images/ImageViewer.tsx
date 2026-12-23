@@ -1,6 +1,7 @@
 import { Image as ImageIcon, Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 import { type JSX, Suspense, type SyntheticEvent, useMemo, useState } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
+import type { StairFileSource } from '../../../../../shared/stair/stair-file-link'
 import { cn } from '@/lib/class-names'
 import type { EditorTabViewStateOwner } from '../model-lifetime/retention/editor-view-state-cache'
 import type { ViewerFocusPane } from '../commands/use-viewer-pending-focus'
@@ -51,6 +52,7 @@ type ImageViewerProps = {
   /** A writable tab's id; only then can a PDF's form fields be filled in and saved. */
   editFileId?: string | null
   focusPane?: ViewerFocusPane | null
+  readerSource?: StairFileSource
 }
 
 export default function ImageViewer({
@@ -66,7 +68,8 @@ export default function ImageViewer({
   panZoomCacheKey = null,
   viewStateOwner,
   editFileId = null,
-  focusPane = null
+  focusPane = null,
+  readerSource
 }: ImageViewerProps): JSX.Element {
   const t = useTranslate()
   const [loaded, setLoaded] = useState<{ key: string | null; size: PanZoomSize } | null>(null)
@@ -131,6 +134,7 @@ export default function ImageViewer({
           viewStateOwner={viewStateOwner}
           editFileId={editFileId}
           focusPane={focusPane}
+          readerSource={readerSource}
         />
       </Suspense>
     )

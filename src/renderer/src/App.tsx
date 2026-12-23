@@ -50,6 +50,7 @@ import { useWindowVisibilityEffects } from './app-shell/chrome/use-window-visibi
 import { SpaceWindowStatePublisher } from './components/workspace-space/SpaceWindowStatePublisher'
 import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSshTerminalPanels'
 import { PluginShotReplayMount } from './components/plugins/view/PluginShotReplayMount'
+import { StairDialogHost } from './components/stair/notes/NoteHost'
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
 import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
@@ -185,6 +186,7 @@ function App(): React.JSX.Element {
             <ConfirmationDialogProvider>
               {desktop && <BrowserPagePrompts />}
               <AddToChatPointMenuHost />
+              <StairDialogHost />
               <LinkRoutingPreferenceDialogProvider>
                 <AppBackgroundServices />
                 {showsDockBadge && (

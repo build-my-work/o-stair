@@ -8,6 +8,7 @@ export type TabCreateMenuOptionKind =
   | 'go-to-simulator'
   | 'new-browser'
   | 'new-markdown'
+  | 'new-drawnix'
   | 'new-simulator'
   | 'new-terminal'
   | 'new-terminal-shell'
@@ -148,6 +149,18 @@ export function buildTabCreateMenuOptions(
         t('auto.components.tab.bar.tab.create.menu.options.fb50e3d874', 'new markdown'),
         t('auto.components.tab.bar.tab.create.menu.options.6d8b6b4117', 'new file'),
         t('auto.components.tab.bar.tab.create.menu.options.b330f72434', 'mark')
+      ]
+    })
+    options.push({
+      id: 'new-drawnix',
+      kind: 'new-drawnix',
+      label: t('stair.drawnix.newMindmap', 'New mind map'),
+      keywords: [
+        t('stair.drawnix.keywordDrawnix', 'drawnix'),
+        t('stair.drawnix.keywordMindMap', 'mind map'),
+        t('stair.drawnix.keywordMindmapCompact', 'mindmap'),
+        t('stair.drawnix.keywordAnki', 'anki'),
+        t('stair.drawnix.keywordMap', 'map')
       ]
     })
   }

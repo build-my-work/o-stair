@@ -104,7 +104,9 @@ const requestDesktopHandoff = createDesktopHandoff({
 })
 
 function publishDeepLink(link: DeepLink): void {
-  if (link.kind === 'skill-share') {
+  if (link.kind === 'stair-file') {
+    sendToMainWindow('ui:stairFileLinkPending')
+  } else if (link.kind === 'skill-share') {
     sendToMainWindow('ui:openSkillShare', link.shareId)
   } else {
     // Only a doorbell: the renderer pulls the link, so it is delivered exactly once.

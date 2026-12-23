@@ -1,3 +1,4 @@
+import { NoteTargetButton } from '@/components/stair/notes/NoteHost'
 import { issueBrowserGuestNavigation } from '../host-guest/metadata/browser-guest-metadata-cache'
 import { withSharedVisualImages } from '@/components/native-chat/media/visuals/native-chat-visual-share'
 import { useLocalBrowserPageSiteDisplaySource } from './toolbar/browser-page-site-display-source'
@@ -193,6 +194,7 @@ export function BrowserPageToolbar({
           leadingIcon={<SshEgressIndicator worktreeId={worktreeId} />}
           trailing={
             <>
+              <NoteTargetButton worktreeId={worktreeId} />
               <BrowserPasswordSaveButton browserPageId={browserPageId} isActive={isActive} />
               <BrowserPageStateChips
                 browserPageId={browserPageId}

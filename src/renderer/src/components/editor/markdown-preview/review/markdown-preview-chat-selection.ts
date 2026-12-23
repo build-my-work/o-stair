@@ -35,7 +35,7 @@ export function readMarkdownPreviewChatSelection(
   const first = sourceLines(edges.first, root)
   const last = sourceLines(edges.last, root)
   if (!first || !last) {
-    return { text: `${relativePath}\n${fencedCode(selected)}`, range }
+    return { text: `${relativePath}\n${fencedCode(selected)}`, range, noteText: selected }
   }
   const start = Math.min(first[0], last[0])
   const end = Math.max(first[1], last[1])
@@ -44,5 +44,5 @@ export function readMarkdownPreviewChatSelection(
     .slice(start - 1, end)
     .join('\n')
   const label = start === end ? `${start}` : `${start}-${end}`
-  return { text: `${relativePath}:${label}\n${fencedCode(lines, 'md')}`, range }
+  return { text: `${relativePath}:${label}\n${fencedCode(lines, 'md')}`, range, noteText: selected }
 }

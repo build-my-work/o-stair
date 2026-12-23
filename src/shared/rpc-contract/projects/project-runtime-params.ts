@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ProjectNotionBindingSchema } from '../../stair/notion'
 import { MAX_CATALOG_ICONS_PER_READ } from '../../repository/appearance/deferred-catalog-icons'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalPlainString, OptionalString, requiredString } from '../rpc-param-primitives'
@@ -99,6 +100,7 @@ const ProjectSecretDeclarationRpc = lazyZodSchema(() =>
 
 const ProjectConfigRpc = lazyZodSchema(() =>
   z.object({
+    notion: ProjectNotionBindingSchema.nullable().optional(),
     instructionsPath: OptionalString,
     envVars: z.record(z.string(), z.string()).optional(),
     secretDeclarations: z.array(ProjectSecretDeclarationRpc).max(100).optional(),

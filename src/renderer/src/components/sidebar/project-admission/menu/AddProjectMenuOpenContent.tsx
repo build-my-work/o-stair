@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { FolderOpen, Globe, Plus, type LucideIcon } from 'lucide-react'
+import { FolderOpen, Globe, NotebookPen, Plus, type LucideIcon } from 'lucide-react'
+import { runtimeRpcTargetForAuthorityKey } from '@/runtime/rpc/targets/runtime-client-target'
 import { toast } from 'sonner'
 import {
   DropdownMenuContent,
@@ -59,6 +60,7 @@ export function AddProjectMenuOpenContent({
   align,
   sideOffset,
   preserveWorkspaceBoardOpen,
+  onOpenNotionProject,
   rowVariant = 'default'
 }: {
   defaultHostId: ExecutionHostId | null
@@ -73,6 +75,7 @@ export function AddProjectMenuOpenContent({
   align: 'start' | 'center' | 'end'
   sideOffset: number
   preserveWorkspaceBoardOpen: boolean
+  onOpenNotionProject?: (hostId: ExecutionHostId) => void
   rowVariant?: 'default' | 'combobox'
 }): React.JSX.Element {
   const t = useTranslate()
@@ -184,6 +187,23 @@ export function AddProjectMenuOpenContent({
           {showShortcut ? <DropdownMenuShortcut>↵</DropdownMenuShortcut> : null}
         </DropdownMenuItem>
       ))}
+      {onOpenNotionProject ? (
+        <DropdownMenuItem
+          variant={isComboboxRows ? 'combobox' : 'default'}
+          disabled={
+            !hostSelection.selectedHostId ||
+            !runtimeRpcTargetForAuthorityKey(hostSelection.selectedHostId)
+          }
+          onSelect={() => {
+            if (hostSelection.selectedHostId) {
+              onOpenNotionProject(hostSelection.selectedHostId)
+            }
+          }}
+        >
+          <NotebookPen />
+          <span className="truncate">{t('stair.notion.fromPage', 'From Notion page…')}</span>
+        </DropdownMenuItem>
+      ) : null}
     </DropdownMenuContent>
   )
 }

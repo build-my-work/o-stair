@@ -1,3 +1,4 @@
+import { addFileNote } from '@/components/stair/notes/actions'
 import { useCallback, useRef } from 'react'
 import { VIRTUALIZED_SCROLL_ANCHOR_RECORD_EVENT } from '@/lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
 import type { MarkdownDocument } from '../../../../../../shared/file-listing/file-document'
@@ -126,6 +127,11 @@ export default function MarkdownPreview({
           chatRelativePath === null
             ? null
             : readMarkdownPreviewChatSelection(root, displayedContent, chatRelativePath)
+        }
+        onNote={
+          chatWorktreeId && chatRelativePath
+            ? (text) => addFileNote(chatWorktreeId, chatRelativePath, text)
+            : undefined
         }
         onAdd={(text, button) =>
           chatWorktreeId &&

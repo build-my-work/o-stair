@@ -1,4 +1,5 @@
 import type { MarkdownDocument } from '../../../shared/file-listing/file-document'
+import type { StairFileLink } from '../../../shared/stair/stair-file-link'
 import type { BotDeepLinkOutcome } from '../../../shared/bot-deep-link'
 import type { BrowserTabCreateRequest } from '../../../shared/browser/workspaces/browser-tab-create-request'
 import { ipcRenderer } from 'electron'
@@ -62,6 +63,10 @@ export const uiStateAndMenuCommandsApi = {
   },
   consumePendingSkillShare: (): Promise<string | null> =>
     ipcRenderer.invoke('ui:consumePendingSkillShare'),
+  onStairFileLinkPending: (callback: () => void): (() => void) =>
+    subscribeToIpc('ui:stairFileLinkPending', () => callback()),
+  consumePendingStairFileLink: (): Promise<StairFileLink | null> =>
+    ipcRenderer.invoke('ui:consumePendingStairFileLink'),
   onBotLinkPending: (callback: () => void): (() => void) => {
     const listener = (): void => callback()
     return subscribeToIpc('ui:botLinkPending', listener)

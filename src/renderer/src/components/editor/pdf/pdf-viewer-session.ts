@@ -1,4 +1,5 @@
 import type * as pdfjsLib from 'pdfjs-dist'
+import { readReaderState, writeReaderProgress } from '../reader/reader-state'
 import {
   EventBus,
   PDFFindController,
@@ -47,6 +48,8 @@ export function createPdfViewerSession({
   viewerDiv,
   doc,
   scrollCacheKey,
+  readingStateKey = null,
+  onReadingStateError,
   viewStateOwner,
   formsEditable,
   getScalePreference,
@@ -58,6 +61,8 @@ export function createPdfViewerSession({
   viewerDiv: HTMLDivElement
   doc: pdfjsLib.PDFDocumentProxy
   scrollCacheKey: string | null
+  readingStateKey?: string | null
+  onReadingStateError?: () => void
   viewStateOwner?: EditorTabViewStateOwner
   formsEditable: boolean
   getScalePreference: () => PdfScalePreference
@@ -123,8 +128,16 @@ export function createPdfViewerSession({
   const recorder = scrollCacheKey
     ? createPdfViewPositionRecorder({
         key: scrollCacheKey,
-        write: (key, position) =>
+        write: (key, position) => {
           setWithLRU(pdfViewPositionCache, key, position, undefined, viewStateOwner)
+          if (readingStateKey) {
+            try {
+              writeReaderProgress(readingStateKey, { kind: 'pdf', ...position })
+            } catch {
+              onReadingStateError?.()
+            }
+          }
+        }
       })
     : null
 
@@ -156,7 +169,10 @@ export function createPdfViewerSession({
   const handlePagesInit = (): void => {
     // Why: pdf.js drops a preset scale set before its page views exist, leaving the PDF at 100%.
     applyPdfScalePreference(viewer, getScalePreference(), scaleBounds)
-    const cached = scrollCacheKey ? pdfViewPositionCache.get(scrollCacheKey) : undefined
+    const progress = readReaderState(readingStateKey).progress
+    const cached =
+      (scrollCacheKey ? pdfViewPositionCache.get(scrollCacheKey) : undefined) ??
+      (progress?.kind === 'pdf' ? progress : undefined)
     const clamped = cached ? clampPdfViewPosition(cached, viewer.pagesCount) : null
     if (!clamped) {
       recorder?.arm()

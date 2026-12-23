@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ProjectNotionBindingSchema } from '../../../shared/stair/notion'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { WorkspaceHookSettingsSchema } from '../../../shared/workspace-setup/hooks/workspace-hook-settings-schema'
 import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
@@ -124,6 +125,7 @@ const ProjectSecretConnectorsIpcArgs = lazyZodSchema(() =>
 
 const ProjectConfigIpcArgs = lazyZodSchema(() =>
   z.object({
+    notion: ProjectNotionBindingSchema.nullable().optional(),
     instructionsPath: z.string().optional(),
     disabledSkills: z.record(z.string(), z.boolean()).optional(),
     envVars: z.record(z.string(), z.string()).optional(),

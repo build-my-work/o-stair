@@ -1,3 +1,6 @@
+import { addFileNote } from '@/components/stair/notes/actions'
+import { useTranslate } from '@/i18n/use-translate'
+import { toast } from 'sonner'
 import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment-owner'
 import type React from 'react'
 import 'katex/dist/katex.min.css'
@@ -199,6 +202,7 @@ export function RichMarkdownEditorSurface({
   onNavigateTableOfContentsItem,
   onCloseTableOfContents
 }: RichMarkdownEditorSurfaceProps): React.JSX.Element {
+  const t = useTranslate()
   const wrapCode = useRichMarkdownCodeWrap(editor)
   return (
     <div className="rich-markdown-editor-layout" data-wrap-code={wrapCode}>
@@ -225,6 +229,18 @@ export function RichMarkdownEditorSurface({
         <RichMarkdownToolbar
           editor={editor}
           onToggleLink={onToggleLink}
+          onAddNote={() => {
+            if (!editor) {
+              return
+            }
+            const { from, to } = editor.state.selection
+            const text = editor.state.doc.textBetween(from, to, '\n')
+            if (!text.trim()) {
+              toast.info(t('stair.notes.selectText', 'Select text to add to the note.'))
+              return
+            }
+            addFileNote(worktreeId, filePath, text)
+          }}
           onImagePick={onImagePick}
         />
         {headerSlot}

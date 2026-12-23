@@ -12,6 +12,7 @@ import { isMacOs } from '../model/use-tab-bar-runtime-model'
 import type { TabBarCreateMenuController } from './tab-bar-create-menu-contract'
 import type { TabBarProps } from '../tab-bar-props'
 import { TabBarCreateRow } from './TabBarCreateRow'
+import { createMindmapFile } from '@/components/stair/drawnix/create-mindmap'
 import {
   NEW_TAB_MENU_LAYOUT_SETTING,
   type NewTabMenuSurface
@@ -125,6 +126,14 @@ export function TabBarStaticCreateMenu({
             icon: <FilePlus className={ICON_CLASS} />,
             actionId: 'tab.newMarkdown',
             run: onNewFileTab
+          },
+          {
+            id: 'drawnix',
+            label: t('stair.drawnix.newMindmap', 'New mind map'),
+            icon: <FilePlus className={ICON_CLASS} />,
+            run: () => {
+              void createMindmapFile(groupId)
+            }
           },
           // Plugin file types create files the same way, so they travel with New Markdown.
           ...pluginNewFiles.map((newFile): TabBarCreateRowItem => ({

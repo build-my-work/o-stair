@@ -1,3 +1,4 @@
+import { addFileNote } from '@/components/stair/notes/actions'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import type { editor } from 'monaco-editor'
 import { toast } from 'sonner'
@@ -110,6 +111,27 @@ export function installMonacoEditorInputBindings(params: MonacoEditorInputBindin
       state.showRightSidebarSearch({ query })
     }
   })
+  const addNoteAction = editorInstance.addAction({
+    id: 'stair.addNote',
+    label: translate('stair.addNote', 'Add Note'),
+    precondition: 'editorHasSelection',
+    contextMenuGroupId: '9_cutcopypaste',
+    contextMenuOrder: 6,
+    run: () => {
+      const model = editorInstance.getModel()
+      const ranges = (editorInstance.getSelections() ?? [])
+        .filter((r) => !r.isEmpty())
+        .sort((a, b) => a.startLineNumber - b.startLineNumber || a.startColumn - b.startColumn)
+      if (model && worktreeId && ranges.length) {
+        addFileNote(
+          worktreeId,
+          propsRef.current.relativePath,
+          ranges.map((r) => model.getValueInRange(r)).join('\n'),
+          ranges[0].startLineNumber
+        )
+      }
+    }
+  })
   const addToChatAction = editorInstance.addAction({
     id: 'orca.addSelectionToChat',
     label: translate('components.native-chat.addSelectionToChat', 'Add to chat'),
@@ -179,6 +201,7 @@ export function installMonacoEditorInputBindings(params: MonacoEditorInputBindin
       pasteCaptureNode.removeEventListener('paste', onLargeTextPaste, { capture: true })
       searchInFilesAction.dispose()
       addToChatAction.dispose()
+      addNoteAction.dispose()
     }
   }
 }

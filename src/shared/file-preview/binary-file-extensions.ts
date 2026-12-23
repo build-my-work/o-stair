@@ -31,6 +31,7 @@ const NON_IMAGE_BINARY_EXTENSIONS = [
   // Documents
   '.doc',
   '.docx',
+  '.epub',
   '.pdf',
   '.ppt',
   '.pptx',

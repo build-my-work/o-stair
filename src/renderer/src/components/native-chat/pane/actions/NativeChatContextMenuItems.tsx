@@ -26,17 +26,30 @@ import { toCodeClipboardText } from '@/lib/clipboard/clipboard-line-endings'
 import type { NativeChatContextMenuTarget } from './native-chat-context-menu-target'
 import type { NativeChatRewindSurface } from '../../messages/actions/use-native-chat-rewind-host'
 
-export function NativeChatSelectionCopyMenuItem({ text }: { text: string }): React.JSX.Element {
+export function NativeChatSelectionMenuItems({
+  text,
+  onNote
+}: {
+  text: string
+  onNote?: (text: string) => void
+}): React.JSX.Element {
   const t = useTranslate()
   const failureMessage = t('components.native-chat.composerWorkspace.copyFailed', 'Failed to copy')
   return (
-    <DropdownMenuItem onSelect={() => void copyClipboardText({ text, failureMessage })}>
-      <Copy />
-      {t('auto.components.nativeChat.contextMenu.copy', 'Copy')}
-      <DropdownMenuShortcut>
-        {formatKeybindingList(['Mod+C'], getShortcutPlatform())}
-      </DropdownMenuShortcut>
-    </DropdownMenuItem>
+    <>
+      {onNote && (
+        <DropdownMenuItem onSelect={() => onNote(text)}>
+          {t('stair.addNote', 'Add Note')}
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem onSelect={() => void copyClipboardText({ text, failureMessage })}>
+        <Copy />
+        {t('auto.components.nativeChat.contextMenu.copy', 'Copy')}
+        <DropdownMenuShortcut>
+          {formatKeybindingList(['Mod+C'], getShortcutPlatform())}
+        </DropdownMenuShortcut>
+      </DropdownMenuItem>
+    </>
   )
 }
 

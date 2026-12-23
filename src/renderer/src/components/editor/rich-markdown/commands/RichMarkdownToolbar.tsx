@@ -13,6 +13,7 @@ import {
   ListOrdered,
   ListTodo,
   MoreHorizontal,
+  NotebookPen,
   Pilcrow,
   Quote
 } from 'lucide-react'
@@ -31,6 +32,7 @@ import { insertToggle } from './rich-markdown-slash-command-primitives'
 
 type RichMarkdownToolbarProps = {
   editor: Editor | null
+  onAddNote?: () => void
   onToggleLink: () => void
   onImagePick: () => void
 }
@@ -93,6 +95,7 @@ function RichMarkdownMoreBlocksMenu({ editor }: { editor: Editor | null }): Reac
 export function RichMarkdownToolbar({
   editor,
   onToggleLink,
+  onAddNote,
   onImagePick
 }: RichMarkdownToolbarProps): React.JSX.Element {
   const t = useTranslate()
@@ -192,6 +195,15 @@ export function RichMarkdownToolbar({
       >
         <ImageIcon className="size-3.5" />
       </RichMarkdownToolbarButton>
+      {onAddNote && (
+        <RichMarkdownToolbarButton
+          active={false}
+          label={t('stair.addNote', 'Add Note')}
+          onClick={onAddNote}
+        >
+          <NotebookPen className="size-3.5" />
+        </RichMarkdownToolbarButton>
+      )}
       <RichMarkdownMoreBlocksMenu editor={editor} />
     </div>
   )

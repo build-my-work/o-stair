@@ -224,6 +224,7 @@ export function BrowserPageContextMenu({
         className="fixed z-50 max-h-screen min-w-[13rem] scrollbar-sleek overflow-y-auto rounded-[11px] border border-floating-border bg-floating-surface p-1 text-popover-foreground shadow-[0_16px_36px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-2xl dark:shadow-[0_20px_44px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.04)]"
       >
         <BrowserPageContextMenuItems
+          source={{ browserPageId, worktreeId }}
           menu={contextMenu}
           canGoBack={canGoBack}
           canGoForward={canGoForward}

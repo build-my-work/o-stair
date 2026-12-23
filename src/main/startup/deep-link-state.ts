@@ -14,8 +14,14 @@ import {
 } from '../../shared/skills/sharing/skill-share-link'
 import { formatConnectorLinkDeepLink, parseConnectorLinkDeepLink } from './connector-link-deep-link'
 import { PendingDeepLinkState } from './open-routing/skill-share-deep-link-state'
+import {
+  buildStairFileLink,
+  parseStairFileLink,
+  type StairFileLink
+} from '../../shared/stair/stair-file-link'
 
 export type DeepLink =
+  | { kind: 'stair-file'; link: StairFileLink }
   | { kind: 'skill-share'; shareId: string }
   | { kind: 'bot-share'; shareId: string }
   | { kind: 'bot'; link: BotDeepLink }
@@ -23,6 +29,10 @@ export type DeepLink =
   | { kind: 'access-request'; link: BotAccessRequestDeepLink }
 
 function deepLinkOf(value: string): DeepLink | null {
+  const stairFile = parseStairFileLink(value)
+  if (stairFile) {
+    return { kind: 'stair-file', link: stairFile }
+  }
   const accessRequest = parseBotAccessRequestDeepLink(value)
   if (accessRequest) {
     return { kind: 'access-request', link: accessRequest }
@@ -49,6 +59,7 @@ export class DeepLinkState {
   private readonly skillShares: PendingDeepLinkState
   private readonly botShares: PendingDeepLinkState
   private pendingBotLink: BotDeepLink | null = null
+  private pendingStairFileLink: StairFileLink | null = null
   // The latest link of each service, so a GitHub link never replaces a Linear one.
   private readonly pendingConnectorLinks = new Map<ConnectorLinkSource, ConnectorLinkDeepLink>()
   private pendingAccessRequest: BotAccessRequestDeepLink | null = null
@@ -67,6 +78,11 @@ export class DeepLinkState {
   capture(argv: readonly string[], publish?: (link: DeepLink) => void): boolean {
     const links = argv.flatMap((value) => deepLinkOf(value) ?? [])
     for (const link of links) {
+      if (link.kind === 'stair-file') {
+        this.pendingStairFileLink = link.link
+        publish?.(link)
+        continue
+      }
       if (link.kind === 'skill-share') {
         this.skillShares.capture([link.shareId], () => publish?.(link))
         continue
@@ -89,6 +105,12 @@ export class DeepLinkState {
 
   consumeSkillShare(): string | null {
     return this.skillShares.consume()
+  }
+
+  consumeStairFileLink(): StairFileLink | null {
+    const link = this.pendingStairFileLink
+    this.pendingStairFileLink = null
+    return link
   }
 
   consumeBotShare(): string | null {
@@ -126,6 +148,7 @@ export class DeepLinkState {
 
   /** Pending links as launch arguments for another instance. */
   drainArguments(): string[] {
+    const stairFile = this.consumeStairFileLink()
     const shareId = this.consumeSkillShare()
     const bot = this.consumeBotLink()
     const connectorLinks = [...this.pendingConnectorLinks.values()]
@@ -133,6 +156,7 @@ export class DeepLinkState {
     const accessRequest = this.consumeAccessRequest()
     const botShareId = this.consumeBotShare()
     return [
+      ...(stairFile ? [buildStairFileLink(stairFile, stairFile.reader)] : []),
       ...(shareId ? [`orca://skills/share/${shareId}`] : []),
       ...(bot ? [formatBotDeepLink(bot)] : []),
       ...connectorLinks.map(formatConnectorLinkDeepLink),

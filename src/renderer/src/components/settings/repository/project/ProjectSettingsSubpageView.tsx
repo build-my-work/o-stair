@@ -39,6 +39,7 @@ import {
 } from './ProjectSecretConnectorsSection'
 import { ProjectSecretsSection } from './ProjectSecretsSection'
 import type { ProjectSettingsSubpage } from './ProjectSettingsHub'
+import { ProjectNotionSettings } from '@/components/stair/notion/project-settings'
 
 type ProjectSettingsSubpageViewProps = {
   subpage: ProjectSettingsSubpage
@@ -78,6 +79,9 @@ export function ProjectSettingsSubpageView(
 
   let content: React.ReactNode = null
   switch (subpage) {
+    case 'notion':
+      content = <ProjectNotionSettings project={project} repo={repo} />
+      break
     case 'general':
       content = (
         <>

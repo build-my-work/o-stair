@@ -4,6 +4,7 @@ import {
   GitFork,
   KeyRound,
   Laptop,
+  NotebookPen,
   Plug,
   Settings2,
   ShieldCheck,
@@ -26,6 +27,7 @@ export type ProjectSettingsSubpage =
   | 'hosts'
   | 'agents'
   | 'mcp'
+  | 'notion'
   | 'source-control'
 
 export function resolveProjectSubPage(
@@ -33,6 +35,9 @@ export function resolveProjectSubPage(
 ): ProjectSettingsSubpage | null {
   if (!sectionId) {
     return null
+  }
+  if (sectionId.includes('notion')) {
+    return 'notion'
   }
   if (sectionId === 'project-secrets') {
     return 'secrets'
@@ -70,6 +75,8 @@ export function getProjectSubPageTitle(subpage: ProjectSettingsSubpage, t: Trans
       return t('settings.project.hub.agents', 'Agent trust & browser')
     case 'mcp':
       return t('settings.project.hub.mcp', 'MCP servers')
+    case 'notion':
+      return t('stair.notion.name', 'Notion')
     case 'source-control':
       return t('settings.project.hub.sourceControl', 'Source Control & GitHub')
   }
@@ -146,6 +153,16 @@ export function ProjectSettingsHub({
             'Code, secrets, MCP servers, and setup hooks provided to workspaces, bots, and sandboxes.'
           )}
         >
+          <SettingsNavigationRow
+            icon={<NotebookPen className="size-4" />}
+            title={t('stair.notion.name', 'Notion')}
+            description={t(
+              'stair.notion.projectDescription',
+              'Project page, child pages, and default note destination'
+            )}
+            value={project?.config?.notion?.title}
+            onClick={() => onOpenSubpage('notion')}
+          />
           {project ? (
             <SettingsNavigationRow
               icon={<FolderGit2 className="size-4" />}

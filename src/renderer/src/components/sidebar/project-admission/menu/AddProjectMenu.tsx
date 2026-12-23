@@ -3,6 +3,8 @@ import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { runtimeRpcTargetForAuthorityKey } from '@/runtime/rpc/targets/runtime-client-target'
+import { showStairDialog } from '@/components/stair/notes/actions'
 import {
   AddRemoteHostDialog,
   type AddRemoteHostMode
@@ -111,6 +113,15 @@ export function AddProjectMenu({
               sideOffset={sideOffset}
               preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
               rowVariant={rowVariant}
+              onOpenNotionProject={(hostId) => {
+                const target = runtimeRpcTargetForAuthorityKey(hostId)
+                if (!target) {
+                  return
+                }
+                onBeforeLaunchAction?.()
+                handleOpenChange(false)
+                showStairDialog({ notionProject: target })
+              }}
             />
           </React.Suspense>
         ) : null}

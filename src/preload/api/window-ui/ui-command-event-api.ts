@@ -1,4 +1,5 @@
 import type { ActivityMarkPatch } from '../../../shared/agent-status/activity-marks/activity-mark-patch'
+import type { StairFileLink } from '../../../shared/stair/stair-file-link'
 import type { SleepingMailUiApi } from './ui-sleeping-mail-api'
 import type {
   RuntimeEditorTabReveal,
@@ -104,6 +105,8 @@ export type UiCommandEventApi = {
   quitAfterStoppingAllSessions?: () => Promise<boolean>
   onOpenSkillShare: (callback: (shareId: string) => void) => () => void
   consumePendingSkillShare: () => Promise<string | null>
+  onStairFileLinkPending?: (callback: () => void) => () => void
+  consumePendingStairFileLink?: () => Promise<StairFileLink | null>
   /** Raw `orca://plugins/...` link; the renderer validates it. */
   onOpenPluginInstallLink: (callback: (link: string) => void) => () => void
   consumePendingPluginInstallLink: () => Promise<string | null>

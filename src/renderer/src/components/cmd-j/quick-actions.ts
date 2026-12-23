@@ -184,6 +184,23 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
     run: (ctx) => runWorkspaceAction(ctx, ctx.openNewMarkdownFile)
   },
   {
+    id: 'new-drawnix-file',
+    kind: 'action',
+    title: translate('stair.drawnix.newMindmap', 'New mind map'),
+    description: translate(
+      'stair.drawnix.newDescription',
+      'Create a Drawnix mind map in the active workspace.'
+    ),
+    icon: FileText,
+    verbKeywords: ['drawnix', 'mind map', 'mindmap', 'anki', '导图'],
+    isAvailable: workspaceActionAvailability,
+    run: (ctx) =>
+      runWorkspaceAction(ctx, async (groupId) => {
+        const { createMindmapFile } = await import('@/components/stair/drawnix/create-mindmap')
+        await createMindmapFile(groupId)
+      })
+  },
+  {
     id: 'new-terminal-tab',
     kind: 'action',
     title: translate('auto.components.cmd.j.quick.actions.34980395d4', 'New Terminal Tab'),

@@ -1,3 +1,5 @@
+import { addNote } from '@/components/stair/notes/actions'
+import { useTranslate } from '@/i18n/use-translate'
 import {
   useCallback,
   useRef,
@@ -42,6 +44,7 @@ export type NativeChatSurfaceMenu = Omit<
   | 'enabled'
   | 'onFind'
   | 'messageListRef'
+  | 'onNote'
   | 'splitShortcutLabels'
   | 'actions'
 > & { actions?: Partial<Omit<NativeChatContextMenuActions, 'onPaste'>> }
@@ -91,6 +94,7 @@ export function useNativeChatSurface({
   onKeyDown,
   sessionHistory = 'conversation'
 }: NativeChatSurfaceArgs) {
+  const t = useTranslate()
   const rootRef = useRef<HTMLDivElement>(null)
   const noAnswerInputRef = useRef<HTMLInputElement>(null)
   const questionAnswerInputRef = answerInputRef ?? noAnswerInputRef
@@ -113,7 +117,20 @@ export function useNativeChatSurface({
     surfaceReady
   })
   const onPaste = useNativeChatPasteBridge({ rootRef, composerRef, questionAnswerInputRef })
+  const noteWorkspace =
+    screenMenu.chatPane?.worktreeId ??
+    screenMenu.chatSession?.worktreeId ??
+    fileLinkContext?.worktreeId
   const contextMenu = useNativeChatContextMenu({
+    onNote: noteWorkspace
+      ? (text) =>
+          addNote({
+            worktreeId: noteWorkspace,
+            text,
+            title: t('stair.chat', 'Chat'),
+            location: sessionId ?? undefined
+          })
+      : undefined,
     fileLinkContext,
     ...screenMenu,
     rootRef,

@@ -1070,6 +1070,13 @@ import {
   SshTargetUpdate
 } from './ssh/ssh-params'
 import {
+  NotionCheckPageParams,
+  NotionConnectionsParams,
+  NotionCreateChildParams,
+  NotionReadPageParams,
+  NotionWritePageParams
+} from './stair-notion-params'
+import {
   AttachmentReadParams,
   AttachmentTextReadParams,
   AttachmentUploadAppendParams,
@@ -2539,6 +2546,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'ssh.listTargets': null,
   'ssh.removeTarget': SshTarget,
   'ssh.updateTarget': SshTargetUpdate,
+  'stair.notion.checkPage': NotionCheckPageParams,
+  'stair.notion.connections': NotionConnectionsParams,
+  'stair.notion.createChild': NotionCreateChildParams,
+  'stair.notion.readPage': NotionReadPageParams,
+  'stair.notion.writePage': NotionWritePageParams,
   'stats.summary': null,
   'status.get': StatusGetParams,
   'terminal.ackOutput': TerminalAckOutput,

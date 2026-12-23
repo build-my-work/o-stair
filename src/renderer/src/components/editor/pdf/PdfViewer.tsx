@@ -28,6 +28,10 @@ import { readPdfScalePreference, writePdfScalePreference } from './pdf-scale-pre
 import { EditorCommandOwnerContext } from '../commands/editor-command-owner-context'
 import { listenForViewerZoomRequests } from '../viewer-viewport/viewer-zoom-request'
 import { runSyncWithFinally } from '@/lib/run-with-finally'
+import type { StairFileSource } from '../../../../../shared/stair/stair-file-link'
+import { ReaderActions } from '../reader/ReaderActions'
+import { usePdfReading } from './use-pdf-reading'
+import { toast } from 'sonner'
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -53,6 +57,7 @@ type PdfViewerProps = {
   editFileId?: string | null
   /** The editor pane this viewer fills; it takes the focus an open hands to that pane. */
   focusPane?: ViewerFocusPane | null
+  readerSource?: StairFileSource
 }
 
 export default function PdfViewer(props: PdfViewerProps): JSX.Element {
@@ -74,7 +79,8 @@ function PdfDocumentViewer({
   scrollCacheKey = null,
   viewStateOwner,
   editFileId = null,
-  focusPane = null
+  focusPane = null,
+  readerSource
 }: PdfViewerProps): JSX.Element {
   const t = useTranslate()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -96,6 +102,30 @@ function PdfDocumentViewer({
   const eventBusRef = useRef<InstanceType<typeof EventBus> | null>(null)
   const findControllerRef = useRef<InstanceType<typeof PDFFindController> | null>(null)
   const pdfViewerRef = useRef<InstanceType<typeof PdfJsViewer> | null>(null)
+  const [documentVersion, setDocumentVersion] = useState(0)
+  const sourceWorktreeId = readerSource?.worktreeId
+  const sourceRelativePath = readerSource?.relativePath
+  const sourceFilePath = readerSource?.filePath
+  const sourceRuntimeEnvironmentId = readerSource?.runtimeEnvironmentId
+  const readingSource = useMemo(
+    () =>
+      sourceWorktreeId && sourceRelativePath
+        ? {
+            worktreeId: sourceWorktreeId,
+            relativePath: sourceRelativePath,
+            filePath: sourceFilePath,
+            runtimeEnvironmentId: sourceRuntimeEnvironmentId
+          }
+        : null,
+    [sourceWorktreeId, sourceRelativePath, sourceFilePath, sourceRuntimeEnvironmentId]
+  )
+  const reading = usePdfReading({
+    source: readingSource,
+    containerRef,
+    viewerRef: pdfViewerRef,
+    eventBusRef,
+    documentVersion
+  })
   // Retain zoom through viewer rebuilds; durable preferences restore it after remount or restart.
   const scalePreferenceRef = useRef<PdfScalePreference>('page-width')
 
@@ -133,6 +163,9 @@ function PdfDocumentViewer({
           viewerDiv,
           doc,
           scrollCacheKey,
+          readingStateKey: reading.stateKey,
+          onReadingStateError: () =>
+            toast.error(t('stair.reader.saveFailed', 'The reading state could not be saved.')),
           viewStateOwner,
           formsEditable: formDraft !== null,
           getScalePreference: () => scalePreferenceRef.current,
@@ -143,6 +176,7 @@ function PdfDocumentViewer({
         eventBusRef.current = session.eventBus
         findControllerRef.current = session.findController
         pdfViewerRef.current = session.viewer
+        setDocumentVersion((version) => version + 1)
         return () => {
           runSyncWithFinally(
             () => session.dispose(),
@@ -170,6 +204,8 @@ function PdfDocumentViewer({
     recordScalePreference,
     resetFormEditing,
     scrollCacheKey,
+    reading.stateKey,
+    t,
     viewStateOwner
   ])
 
@@ -228,6 +264,15 @@ function PdfDocumentViewer({
 
   return (
     <div ref={rootRef} className="flex h-full min-h-0 flex-col">
+      {readingSource ? (
+        <ReaderActions
+          source={readingSource}
+          stateKey={reading.stateKey}
+          title={filename}
+          selection={reading.selection}
+          onReveal={reading.onReveal}
+        />
+      ) : null}
       <div className="relative flex flex-1 flex-col overflow-hidden">
         <PdfFind isOpen={findOpen} onClose={closeFindBar} eventBusRef={eventBusRef} />
         {/* PDFViewer needs absolute positioning; isolate pdf.js DOM from Preflight with all:revert, then apply layout on the inner container. */}

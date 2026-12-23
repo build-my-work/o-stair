@@ -29,6 +29,10 @@ function mergeProjectConfigFieldWise(
     return base
   }
   const merged: ProjectConfig = {}
+  const notion = pickNewerPortableField(base.notion, overlay.notion, baseAt, overlayAt)
+  if (notion !== undefined) {
+    merged.notion = notion
+  }
   const mcpServers = pickNewerPortableField(base.mcpServers, overlay.mcpServers, baseAt, overlayAt)
   const disabledSkills = pickNewerPortableField(
     base.disabledSkills,

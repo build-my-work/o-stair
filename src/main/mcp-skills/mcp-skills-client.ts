@@ -241,6 +241,9 @@ export function httpSkillsConnection(
       if (NAMED_METHODS.has(method) && typeof params.uri === 'string') {
         headers.set('mcp-name', mcpHeaderValue(params.uri))
       }
+      if (method === 'tools/call' && typeof params.name === 'string') {
+        headers.set('mcp-name', mcpHeaderValue(params.name))
+      }
       const response = await fetchImpl(server.url, {
         method: 'POST',
         redirect: 'error',

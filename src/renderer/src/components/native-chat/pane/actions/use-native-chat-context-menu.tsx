@@ -49,7 +49,7 @@ import {
 import {
   NativeChatContextMenuTargetItems,
   NativeChatFindMenuItem,
-  NativeChatSelectionCopyMenuItem
+  NativeChatSelectionMenuItems
 } from './NativeChatContextMenuItems'
 import type { NativeChatFileLinkContext } from '../../links/actions/native-chat-file-link-context'
 import type { NativeChatMessageListHandle } from '../../messages/actions/use-native-chat-reveal-latest'
@@ -71,6 +71,7 @@ export type UseNativeChatContextMenuArgs = {
   rootRef: RefObject<HTMLElement | null>
   composerRef: RefObject<NativeChatComposerHandle | null>
   enabled?: boolean
+  onNote?: (text: string) => void
   /** Bridge-only escape hatch; structured sessions have no terminal view. */
   onSwitchToTerminal?: () => void
   /** Hand off a standalone structured chat; terminal panes supply their own action. */
@@ -144,6 +145,7 @@ export function useNativeChatContextMenu({
   rootRef,
   composerRef,
   enabled = true,
+  onNote,
   onSwitchToTerminal,
   onHandOff,
   handOffDisabled,
@@ -254,6 +256,7 @@ export function useNativeChatContextMenu({
           rootRef={rootRef}
           composerRef={composerRef}
           enabled={enabled && !(state.open && hasItems)}
+          onNote={onNote}
         />
         {/* Portal to body so viewport-relative clientX/clientY coordinates are unaffected by container-type:size on NativeChatSurface. */}
         {createPortal(
@@ -293,7 +296,9 @@ export function useNativeChatContextMenu({
               {t('components.native-chat.composer.copyImage', 'Copy image')}
             </DropdownMenuItem>
           ) : null}
-          {hasSelection ? <NativeChatSelectionCopyMenuItem text={state.selectedText} /> : null}
+          {hasSelection ? (
+            <NativeChatSelectionMenuItems text={state.selectedText} onNote={onNote} />
+          ) : null}
           <NativeChatContextMenuTargetItems
             target={target}
             onQuote={(text) => {

@@ -1,5 +1,6 @@
 import { defaultUrlTransform, type Options as MarkdownOptions } from 'react-markdown'
 import { jiraImageReference } from '../../../../shared/jira/jira-attachment-image'
+import { parseStairFileLink } from '../../../../shared/stair/stair-file-link'
 
 export function isTrustedCompactImageSrc(src: string | undefined): src is string {
   if (!src) {
@@ -16,6 +17,9 @@ export function isTrustedCompactImageSrc(src: string | undefined): src is string
 type UrlTransform = NonNullable<MarkdownOptions['urlTransform']>
 
 export const commentMarkdownUrlTransform: UrlTransform = (value, key, node) => {
+  if (key === 'href' && parseStairFileLink(value)) {
+    return value
+  }
   if (key === 'src' && node?.tagName === 'img' && isTrustedCompactImageSrc(value)) {
     return value
   }

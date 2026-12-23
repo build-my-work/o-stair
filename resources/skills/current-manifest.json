@@ -176,6 +176,22 @@
           "identitySha256": "ce16ea779956800f0664027cae97ea1df14a75a912d3136c29027bae3c1e63a3"
         }
       ]
+    },
+    {
+      "name": "stair-drawnix",
+      "sourcePath": "skills/stair-drawnix",
+      "packageDigest": "9426d324caeb5fc73189ea251708f2a379489a671097a0c84c022c6bc061445d",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "size": 3717,
+          "executable": false,
+          "classification": "text",
+          "exactSha256": "7fdcb2dcbe2a91336d9fd949adb50333265f3919e1db4115d93842c74670d494",
+          "textNormalizedSha256": "7fdcb2dcbe2a91336d9fd949adb50333265f3919e1db4115d93842c74670d494",
+          "identitySha256": "7fdcb2dcbe2a91336d9fd949adb50333265f3919e1db4115d93842c74670d494"
+        }
+      ]
     }
   ]
 }
